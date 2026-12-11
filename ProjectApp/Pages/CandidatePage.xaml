@@ -1,0 +1,70 @@
+﻿<Page x:Class="ProjectApp.Pages.CandidatePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="clr-namespace:ProjectApp.Pages"
+      mc:Ignorable="d"
+      d:DesignHeight="450"
+      d:DesignWidth="800"
+      Title="CandidatePage"
+      Background="White">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="190"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0" Background="#F2F2F2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="50"/>
+            </Grid.RowDefinitions>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="10">
+
+                    <TextBlock Text="ThunderRobot" FontSize="22"
+                               FontWeight="Bold" HorizontalAlignment="Center"/>
+
+                    <TextBlock Text="Company" FontSize="12"
+                               Foreground="Gray" HorizontalAlignment="Center"
+                               Margin="0,3,0,20"/>
+
+                    <Button Content="Главная" Height="30" Background="Transparent" BorderThickness="0" Click="HomeButton_Click"/>
+                    <Button Content="Вакансии" Height="30" Background="Transparent" BorderThickness="0" Click="VacanciesButton_Click"/>
+                    <Button Content="Кандидаты" Height="30" Background="#D4E5F7" BorderThickness="0" Click="CandidatesButton_Click"/>
+                    <Button Content="Заявки" Height="30" Background="Transparent" BorderThickness="0" Click="ApplicationsButton_Click"/>
+                    <Button Content="Собеседования" Height="30" Background="Transparent" BorderThickness="0" Click="InterviewsButton_Click"/>
+                    <Button Content="Сотрудники" Height="30" Background="Transparent" BorderThickness="0" Click="EmployeesButton_Click"/>
+                    <Button Content="Отделы" Height="30" Background="Transparent" BorderThickness="0" Click="DepartmentsButton_Click"/>
+                    <Button Content="Админ-панель" Height="30" Background="Transparent" BorderThickness="0" Click="AdminButton_Click"/>
+                    <Button Content="Менеджер-панель" Height="30" Background="Transparent" BorderThickness="0" Click="ManagerButton_Click"/>
+                    <Button Content="Профиль" Height="30" Background="Transparent" BorderThickness="0" Click="ProfileButton_Click"/>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <Button Grid.Row="1" Content="Выйти" Height="30" Margin="10" Click="ExitButton_Click"/>
+        </Grid>
+
+        <Grid Grid.Column="1" Margin="15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="55"/>
+                <RowDefinition Height="45"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Кандидаты" FontSize="25" FontWeight="Bold"/>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal">
+                <TextBox Width="250" Height="30" ToolTip="Поиск кандидатов"/>
+                <Button Content="Добавить кандидата" Width="150" Height="30" Margin="10,0,0,0"/>
+            </StackPanel>
+
+            <DataGrid Grid.Row="2" AutoGenerateColumns="True"
+                      IsReadOnly="True" Margin="0,10,0,0"/>
+        </Grid>
+    </Grid>
+</Page>

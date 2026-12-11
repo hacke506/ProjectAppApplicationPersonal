@@ -1,0 +1,41 @@
+﻿<Window x:Class="ProjectApp.MainWindow.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ThunderRobot"
+        Height="450"
+        Width="800">
+
+    <Grid>
+
+        <Grid x:Name="WelcomeGrid"
+              Margin="92,72,87,64">
+
+            <TextBlock Text="Welcome to ThunderRobot"
+                       TextAlignment="Center"
+                       FontSize="45"/>
+
+            <Button Content="Login"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="31,242,0,0"
+                    Width="163"
+                    Height="35"
+                    Click="LoginButton_Click"/>
+
+            <Button Content="Register"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="403,242,0,0"
+                    Width="183"
+                    Height="35"
+                    Click="RegisterButton_Click"/>
+
+        </Grid>
+
+        <Frame x:Name="MainFrame"
+       NavigationUIVisibility="Hidden"
+       Visibility="Collapsed"/>
+
+    </Grid>
+
+</Window>
