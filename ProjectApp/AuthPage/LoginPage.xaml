@@ -7,137 +7,140 @@
       d:DesignHeight="600"
       d:DesignWidth="800"
       Title="LoginPage"
-      Background="White">
+      Background="#F7F9FC">
 
-    <Grid Background="White">
-
+    <Grid Background="#F7F9FC">
         <ScrollViewer VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
-
-            <Grid MinHeight="450">
-
-                <Border MaxWidth="440"
-                        Width="440"
+            <Grid MinHeight="560">
+                <Border Width="430"
+                        MaxWidth="430"
                         Margin="20"
-                        Padding="25"
+                        Padding="34"
                         Background="White"
-                        BorderBrush="#DADADA"
+                        BorderBrush="#E1E7EF"
                         BorderThickness="1"
+                        CornerRadius="8"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
-
                     <StackPanel>
+                        <TextBlock Text="ThunderRobot"
+                                   FontSize="27"
+                                   FontWeight="Bold"
+                                   Foreground="#202B3C"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="Company account"
+                                   FontSize="13"
+                                   Foreground="#8793A3"
+                                   Margin="0,4,0,25"
+                                   HorizontalAlignment="Center" />
 
                         <TextBlock Text="Авторизация"
-                                   FontSize="26"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"
-                                   Margin="0,0,0,20"
-                                   Foreground="#222222"/>
+                                   FontSize="23"
+                                   FontWeight="SemiBold"
+                                   Foreground="#263449"
+                                   Margin="0,0,0,22"
+                                   HorizontalAlignment="Center" />
 
-                        <TextBlock Text="Логин"
-                                   FontSize="13"
-                                   Margin="0,0,0,5"
-                                   Foreground="#444444"/>
-
+                        <TextBlock Text="Логин" Foreground="#465366" Margin="0,0,0,6" />
                         <TextBox x:Name="TxtLogin"
-                                 Height="34"
+                                 Height="40"
                                  FontSize="14"
-                                 Padding="8,5"
-                                 VerticalContentAlignment="Center"/>
+                                 Padding="10,7"
+                                 VerticalContentAlignment="Center"
+                                 BorderBrush="#D6DEE8"
+                                 MaxLength="50" />
 
-                        <TextBlock Text="Пароль"
-                                   FontSize="13"
-                                   Margin="0,12,0,5"
-                                   Foreground="#444444"/>
-
+                        <TextBlock Text="Пароль" Foreground="#465366" Margin="0,16,0,6" />
                         <PasswordBox x:Name="TxtPassword"
-                                     Height="34"
+                                     Height="40"
                                      FontSize="14"
-                                     Padding="8,5"
-                                     VerticalContentAlignment="Center"/>
+                                     Padding="10,7"
+                                     VerticalContentAlignment="Center"
+                                     BorderBrush="#D6DEE8"
+                                     MaxLength="128" />
 
-                        <TextBlock Text="Введите код с картинки"
-                                   FontSize="13"
-                                   Margin="0,15,0,6"
-                                   Foreground="#444444"/>
+                        <StackPanel x:Name="CaptchaPanel" Visibility="Collapsed" Margin="0,18,0,0">
+                            <TextBlock Text="Подтвердите, что вы не робот"
+                                       FontWeight="SemiBold"
+                                       Foreground="#465366"
+                                       Margin="0,0,0,7" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="44" />
+                                </Grid.ColumnDefinitions>
+                                <Border Height="42"
+                                        Background="#EEF4FA"
+                                        BorderBrush="#D6DEE8"
+                                        BorderThickness="1"
+                                        CornerRadius="4">
+                                    <TextBlock x:Name="TxtCaptchaCanvas"
+                                               Text="A8FB"
+                                               FontSize="20"
+                                               FontWeight="Bold"
+                                               FontStyle="Italic"
+                                               Foreground="#245B91"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <Button Grid.Column="1"
+                                        Content="↻"
+                                        FontSize="21"
+                                        Margin="6,0,0,0"
+                                        Background="#EAF3FC"
+                                        Foreground="#176FB5"
+                                        BorderThickness="0"
+                                        Click="BtnRefreshCaptcha_Click" />
+                            </Grid>
+                            <TextBox x:Name="TxtCaptchaInput"
+                                     Height="38"
+                                     Margin="0,8,0,0"
+                                     Padding="10,7"
+                                     VerticalContentAlignment="Center"
+                                     BorderBrush="#D6DEE8"
+                                     MaxLength="4" />
+                        </StackPanel>
 
-                        <Grid>
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="40"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Border Background="#F2F2F2"
-                                    BorderBrush="#CCCCCC"
-                                    BorderThickness="1"
-                                    Height="35">
-
-                                <TextBlock x:Name="TxtCaptchaCanvas"
-                                           Text="A8FB"
-                                           FontSize="18"
-                                           FontWeight="Bold"
-                                           FontStyle="Italic"
-                                           TextDecorations="Strikethrough"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-
-                            </Border>
-
-                            <Button Grid.Column="1"
-                                    Content="↻"
-                                    FontSize="20"
-                                    Margin="5,0,0,0"
-                                    Click="BtnRefreshCaptcha_Click" Height="35" VerticalAlignment="Bottom"/>
-
-                        </Grid>
-
-                        <TextBox x:Name="TxtCaptchaInput"
-                                 Height="34"
-                                 Margin="0,8,0,0"
-                                 Padding="8,5"
-                                 VerticalContentAlignment="Center"/>
+                        <TextBlock x:Name="TxtMessage"
+                                   TextWrapping="Wrap"
+                                   Foreground="#C0392B"
+                                   FontSize="12"
+                                   Margin="0,12,0,0"
+                                   Visibility="Collapsed" />
 
                         <Button x:Name="BtnLogin"
                                 Content="Войти"
-                                Height="38"
-                                Margin="0,18,0,0"
+                                Height="43"
+                                Margin="0,22,0,0"
                                 Background="#1683CE"
                                 Foreground="White"
                                 BorderThickness="0"
-                                FontSize="14"
+                                FontSize="15"
                                 FontWeight="SemiBold"
-                                Click="BtnLogin_Click"/>
+                                Cursor="Hand"
+                                Click="BtnLogin_Click" />
 
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center"
-                                    Margin="0,15,0,0">
-
+                                    Margin="0,20,0,0">
                             <TextBlock Text="Нет аккаунта?"
                                        VerticalAlignment="Center"
-                                       Foreground="#555555"
-                                       FontSize="13"/>
-
-                            <Button Content="Регистрация"
+                                       Foreground="#687587"
+                                       FontSize="13" />
+                            <Button Content="Создать аккаунт"
                                     Background="Transparent"
                                     BorderThickness="0"
                                     Foreground="#1683CE"
                                     FontSize="13"
+                                    FontWeight="SemiBold"
                                     Cursor="Hand"
-                                    Padding="5,0"
-                                    Click="BtnGoToRegister_Click"/>
-
+                                    Padding="6,2"
+                                    Click="BtnGoToRegister_Click" />
                         </StackPanel>
-
                     </StackPanel>
-
                 </Border>
-
             </Grid>
-
         </ScrollViewer>
-
     </Grid>
-
 </Page>

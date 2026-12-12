@@ -1,40 +1,107 @@
 ﻿<Window x:Class="ProjectApp.MainWindow.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ThunderRobot"
-        Height="450"
-        Width="800">
+     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+     Title="ThunderRobot Company"
+     Height="500"
+     Width="850"
+     MinHeight="450"
+     MinWidth="700"
+     WindowStartupLocation="CenterScreen"
+     Background="White">
 
-    <Grid>
+    <Grid Background="White">
 
-        <Grid x:Name="WelcomeGrid"
-              Margin="92,72,87,64">
+        <!-- Стартовая страница -->
 
-            <TextBlock Text="Welcome to ThunderRobot"
-                       TextAlignment="Center"
-                       FontSize="45"/>
+        <Grid x:Name="WelcomeGrid">
 
-            <Button Content="Login"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
-                    Margin="31,242,0,0"
-                    Width="163"
-                    Height="35"
-                    Click="LoginButton_Click"/>
+            <Border Width="600"
+                Height="330"
+                Background="White"
+                BorderBrush="#B7D5F5"
+                BorderThickness="2"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Padding="35">
 
-            <Button Content="Register"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
-                    Margin="403,242,0,0"
-                    Width="183"
-                    Height="35"
-                    Click="RegisterButton_Click"/>
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок -->
+
+                    <StackPanel Grid.Row="0"
+                            HorizontalAlignment="Center">
+
+                        <TextBlock Text="Welcome to ThunderRobot"
+                               FontSize="34"
+                               FontWeight="Bold"
+                               Foreground="#333333"
+                               HorizontalAlignment="Center"/>
+
+                        <TextBlock Text="Company"
+                               FontSize="14"
+                               Foreground="#1683CE"
+                               HorizontalAlignment="Center"
+                               Margin="0,5,0,0"/>
+
+                    </StackPanel>
+
+                    <!-- Приветствие -->
+
+
+
+                    <!-- Кнопки -->
+
+                    <Grid Grid.Row="2">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0"
+                            Content="Login"
+                            Height="42"
+                            Background="#1683CE"
+                            Foreground="White"
+                            BorderThickness="0"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Click="LoginButton_Click"/>
+
+                        <Button Grid.Column="2"
+                            Content="Register"
+                            Height="42"
+                            Background="#E6F1FC"
+                            Foreground="#1683CE"
+                            BorderBrush="#B7D5F5"
+                            BorderThickness="1"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Click="RegisterButton_Click"/>
+
+                    </Grid>
+
+                </Grid>
+
+            </Border>
 
         </Grid>
 
+        <!-- Навигация -->
+
         <Frame x:Name="MainFrame"
-       NavigationUIVisibility="Hidden"
-       Visibility="Collapsed"/>
+           NavigationUIVisibility="Hidden"
+           Visibility="Collapsed"
+           Background="White"/>
 
     </Grid>
 

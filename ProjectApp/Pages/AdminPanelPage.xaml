@@ -5,66 +5,369 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:local="clr-namespace:ProjectApp.Pages"
       mc:Ignorable="d"
-      d:DesignHeight="450"
-      d:DesignWidth="800"
+      d:DesignHeight="600"
+      d:DesignWidth="1000"
       Title="AdminPanelPage"
       Background="White">
 
-    <Grid>
+    <Grid Background="White">
+
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="190"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Grid Grid.Column="0" Background="#F2F2F2">
+        <!-- Боковая навигация -->
+
+        <Grid Grid.Column="0"
+              Background="#F1F3F5">
+
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="50"/>
             </Grid.RowDefinitions>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto">
+
                 <StackPanel Margin="10">
 
-                    <TextBlock Text="ThunderRobot" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Company" FontSize="12" Foreground="Gray" HorizontalAlignment="Center" Margin="0,3,0,20"/>
+                    <TextBlock Text="ThunderRobot"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               Foreground="#252525"/>
 
-                    <Button Content="Главная" Height="30" Background="Transparent" BorderThickness="0" Click="HomeButton_Click"/>
-                    <Button Content="Вакансии" Height="30" Background="Transparent" BorderThickness="0" Click="VacanciesButton_Click"/>
-                    <Button Content="Кандидаты" Height="30" Background="Transparent" BorderThickness="0" Click="CandidatesButton_Click"/>
-                    <Button Content="Заявки" Height="30" Background="Transparent" BorderThickness="0" Click="ApplicationsButton_Click"/>
-                    <Button Content="Собеседования" Height="30" Background="Transparent" BorderThickness="0" Click="InterviewsButton_Click"/>
-                    <Button Content="Сотрудники" Height="30" Background="Transparent" BorderThickness="0" Click="EmployeesButton_Click"/>
-                    <Button Content="Отделы" Height="30" Background="Transparent" BorderThickness="0" Click="DepartmentsButton_Click"/>
-                    <Button Content="Админ-панель" Height="30" Background="#D4E5F7" BorderThickness="0" Click="AdminButton_Click"/>
-                    <Button Content="Менеджер-панель" Height="30" Background="Transparent" BorderThickness="0" Click="ManagerButton_Click"/>
-                    <Button Content="Профиль" Height="30" Background="Transparent" BorderThickness="0" Click="ProfileButton_Click"/>
+                    <TextBlock Text="Company"
+                               FontSize="12"
+                               Foreground="Gray"
+                               HorizontalAlignment="Center"
+                               Margin="0,3,0,20"/>
+
+                    <Button Content="Главная"
+                            Height="34"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="HomeButton_Click"/>
+
+                    <Button Content="Вакансии"
+                            Height="34"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="VacanciesButton_Click"/>
+
+                    <Button Content="Кандидаты"
+                            Height="34"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="CandidatesButton_Click"/>
+
+                    <Button Content="Заявки"
+                            Height="34"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="ApplicationsButton_Click"/>
+
+                    <Button Content="Собеседования"
+                            Height="34"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="InterviewsButton_Click"/>
+
+                    <Button Content="Сотрудники"
+                            Height="34"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="EmployeesButton_Click"/>
+
+                    <Button Content="Отделы"
+                            Height="34"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="DepartmentsButton_Click"/>
+
+                    <Separator Margin="5,10"/>
+
+                    <Button Content="Админ-панель"
+                            Height="34"
+                            Background="#D4E5F7"
+                            Foreground="#1683CE"
+                            BorderThickness="0"
+                            Click="AdminButton_Click"/>
+
+                    <Button Content="Менеджер-панель"
+                            Height="34"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="ManagerButton_Click"/>
+
+                    <Button Content="Профиль"
+                            Height="34"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="ProfileButton_Click"/>
 
                 </StackPanel>
+
             </ScrollViewer>
 
-            <Button Grid.Row="1" Content="Выйти" Height="30" Margin="10" Click="ExitButton_Click"/>
+            <Button Grid.Row="1"
+                    Content="Выйти"
+                    Height="30"
+                    Margin="10"
+                    Click="ExitButton_Click"/>
+
         </Grid>
 
-        <Grid Grid.Column="1" Margin="15">
+        <!-- Основная рабочая область -->
+
+        <Grid Grid.Column="1"
+              Margin="20">
+
             <Grid.RowDefinitions>
+                <RowDefinition Height="65"/>
+                <RowDefinition Height="110"/>
                 <RowDefinition Height="55"/>
-                <RowDefinition Height="45"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="55"/>
             </Grid.RowDefinitions>
 
-            <TextBlock Text="Админ-панель" FontSize="25" FontWeight="Bold"/>
+            <!-- Заголовок -->
 
-            <StackPanel Grid.Row="1" Orientation="Horizontal">
-                <TextBox Width="220" Height="30" ToolTip="Поиск пользователей"/>
-                <ComboBox Width="150" Height="30" Margin="10,0,0,0">
-                    <ComboBoxItem Content="Все роли" IsSelected="True"/>
-                    <ComboBoxItem Content="Администратор"/>
-                    <ComboBoxItem Content="Менеджер"/>
-                    <ComboBoxItem Content="Пользователь"/>
-                </ComboBox>
+            <StackPanel Grid.Row="0">
+
+                <TextBlock Text="Админ-панель"
+                           FontSize="25"
+                           FontWeight="Bold"
+                           Foreground="#252525"/>
+
+                <TextBlock Text="Управление пользователями и настройками системы"
+                           FontSize="12"
+                           Foreground="#888888"
+                           Margin="0,3,0,0"/>
+
             </StackPanel>
 
-            <DataGrid Grid.Row="2" AutoGenerateColumns="True" IsReadOnly="True" Margin="0,10,0,0"/>
+            <!-- Статистика -->
+
+            <UniformGrid Grid.Row="1"
+                         Columns="3">
+
+                <Border Background="#F1F3F5"
+                        BorderBrush="#E1E5E9"
+                        BorderThickness="1"
+                        Margin="4"
+                        Padding="14">
+
+                    <StackPanel>
+
+                        <TextBlock Text="Всего пользователей"
+                                   Foreground="#555555"/>
+
+                        <TextBlock x:Name="TxtTotalUsers"
+                                   Text="0"
+                                   FontSize="27"
+                                   FontWeight="Bold"
+                                   Foreground="#1683CE"
+                                   Margin="0,5,0,0"/>
+
+                    </StackPanel>
+
+                </Border>
+
+                <Border Background="#F1F3F5"
+                        BorderBrush="#E1E5E9"
+                        BorderThickness="1"
+                        Margin="4"
+                        Padding="14">
+
+                    <StackPanel>
+
+                        <TextBlock Text="Активные аккаунты"
+                                   Foreground="#555555"/>
+
+                        <TextBlock x:Name="TxtActiveUsers"
+                                   Text="0"
+                                   FontSize="27"
+                                   FontWeight="Bold"
+                                   Foreground="#299B62"
+                                   Margin="0,5,0,0"/>
+
+                    </StackPanel>
+
+                </Border>
+
+                <Border Background="#F1F3F5"
+                        BorderBrush="#E1E5E9"
+                        BorderThickness="1"
+                        Margin="4"
+                        Padding="14">
+
+                    <StackPanel>
+
+                        <TextBlock Text="Заблокированные"
+                                   Foreground="#555555"/>
+
+                        <TextBlock x:Name="TxtBlockedUsers"
+                                   Text="0"
+                                   FontSize="27"
+                                   FontWeight="Bold"
+                                   Foreground="#D9534F"
+                                   Margin="0,5,0,0"/>
+
+                    </StackPanel>
+
+                </Border>
+
+            </UniformGrid>
+
+            <!-- Поиск и фильтры -->
+
+            <Grid Grid.Row="2">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="110"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox x:Name="TxtSearch"
+                         Height="32"
+                         Padding="8,5"
+                         VerticalContentAlignment="Center"
+                         ToolTip="Поиск пользователей"
+                         TextChanged="TxtSearch_TextChanged"/>
+
+                <ComboBox x:Name="ComboRoleFilter"
+                          Grid.Column="1"
+                          Height="32"
+                          Margin="10,0,0,0"
+                          VerticalContentAlignment="Center"
+                          SelectionChanged="ComboRoleFilter_SelectionChanged">
+
+                    <ComboBoxItem Content="Все роли"
+                                  IsSelected="True"/>
+
+                    <ComboBoxItem Content="Администратор"/>
+
+                    <ComboBoxItem Content="HR-менеджер"/>
+
+                    <ComboBoxItem Content="Кандидат"/>
+
+                </ComboBox>
+
+                <Button Grid.Column="2"
+                        Content="Обновить"
+                        Height="32"
+                        Margin="10,0,0,0"
+                        Background="#E6F1FC"
+                        Foreground="#1683CE"
+                        BorderBrush="#B7D5F5"
+                        Click="RefreshButton_Click"/>
+
+            </Grid>
+
+            <!-- Таблица пользователей -->
+
+            <Grid Grid.Row="3">
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="35"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Пользователи системы"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           Foreground="#333333"
+                           VerticalAlignment="Center"/>
+
+                <DataGrid x:Name="UsersDataGrid"
+                          Grid.Row="1"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          RowHeight="38"
+                          Background="White"
+                          BorderBrush="#E1E5E9"
+                          Margin="4,8,4,4">
+
+                    <DataGrid.Columns>
+
+                        <DataGridTextColumn Header="ID"
+                                            Binding="{Binding UserID}"
+                                            Width="55"/>
+
+                        <DataGridTextColumn Header="Логин"
+                                            Binding="{Binding Login}"
+                                            Width="*"/>
+
+                        <DataGridTextColumn Header="Email"
+                                            Binding="{Binding Email}"
+                                            Width="2*"/>
+
+                        <DataGridTextColumn Header="Роль"
+                                            Binding="{Binding RoleName}"
+                                            Width="*"/>
+
+                        <DataGridCheckBoxColumn Header="Активен"
+                                                Binding="{Binding IsActive}"
+                                                Width="85"/>
+
+                    </DataGrid.Columns>
+
+                </DataGrid>
+
+            </Grid>
+
+            <!-- Управление пользователями -->
+
+            <Border Grid.Row="4"
+                    Background="#F1F3F5"
+                    Padding="8"
+                    Margin="4">
+
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right">
+
+                    <Button Content="Обновить список"
+                            Width="125"
+                            Height="34"
+                            Margin="4"
+                            Background="White"
+                            Foreground="#1683CE"
+                            BorderBrush="#B7D5F5"
+                            Click="RefreshButton_Click"/>
+
+                    <Button x:Name="BtnChangeRole"
+                            Content="Изменить роль"
+                            Width="120"
+                            Height="34"
+                            Margin="4"
+                            Background="#E6F1FC"
+                            Foreground="#1683CE"
+                            BorderBrush="#B7D5F5"
+                            Click="BtnChangeRole_Click"/>
+
+                    <Button x:Name="BtnBlockUser"
+                            Content="Заблокировать"
+                            Width="125"
+                            Height="34"
+                            Margin="4"
+                            Background="#D9534F"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Click="BtnBlockUser_Click"/>
+
+                </StackPanel>
+
+            </Border>
+
         </Grid>
+
     </Grid>
+
 </Page>

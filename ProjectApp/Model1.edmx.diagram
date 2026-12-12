@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="1c890ad328e84dcca5bd8d7efcfa827c" Name="Diagram1" ZoomLevel="55">
+        <EntityTypeShape EntityType="DatabaseApplicationPersonalModel.Applications" Width="1.5" PointX="7.5" PointY="5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatabaseApplicationPersonalModel.Candidates" Width="1.5" PointX="5.25" PointY="5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatabaseApplicationPersonalModel.Departments" Width="1.5" PointX="3" PointY="2.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatabaseApplicationPersonalModel.Employees" Width="1.5" PointX="9.75" PointY="3.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatabaseApplicationPersonalModel.Interviews" Width="1.5" PointX="9.75" PointY="6.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatabaseApplicationPersonalModel.Roles" Width="1.5" PointX="0.75" PointY="5.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatabaseApplicationPersonalModel.sysdiagrams" Width="1.5" PointX="0.75" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatabaseApplicationPersonalModel.Users" Width="1.5" PointX="3" PointY="5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatabaseApplicationPersonalModel.Vacancies" Width="1.5" PointX="5.25" PointY="0.75" IsExpanded="true" />
+        <AssociationConnector Association="DatabaseApplicationPersonalModel.FK__Applicati__Candi__6383C8BA" ManuallyRouted="false" />
+        <AssociationConnector Association="DatabaseApplicationPersonalModel.FK__Applicati__Vacan__6477ECF3" ManuallyRouted="false" />
+        <AssociationConnector Association="DatabaseApplicationPersonalModel.FK__Employees__Appli__6E01572D" ManuallyRouted="false" />
+        <AssociationConnector Association="DatabaseApplicationPersonalModel.FK_Interviews_Applications" ManuallyRouted="false" />
+        <AssociationConnector Association="DatabaseApplicationPersonalModel.FK_Candidates_Users" ManuallyRouted="false" />
+        <AssociationConnector Association="DatabaseApplicationPersonalModel.FK__Vacancies__Depar__5BE2A6F2" ManuallyRouted="false" />
+        <AssociationConnector Association="DatabaseApplicationPersonalModel.FK_Users_Roles1" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

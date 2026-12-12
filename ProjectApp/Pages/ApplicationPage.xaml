@@ -45,21 +45,131 @@
             <Button Grid.Row="1" Content="Выйти" Height="30" Margin="10" Click="ExitButton_Click"/>
         </Grid>
 
-        <Grid Grid.Column="1" Margin="15">
+        <!-- Рабочая область -->
+
+        <Grid Grid.Column="1" Margin="20">
+
             <Grid.RowDefinitions>
-                <RowDefinition Height="55"/>
-                <RowDefinition Height="45"/>
+                <RowDefinition Height="65"/>
+                <RowDefinition Height="100"/>
+                <RowDefinition Height="75"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <TextBlock Text="Заявки" FontSize="25" FontWeight="Bold"/>
+            <!-- Заголовок -->
 
-            <StackPanel Grid.Row="1" Orientation="Horizontal">
-                <TextBox Width="250" Height="30" ToolTip="Поиск заявок"/>
-                <Button Content="Добавить заявку" Width="140" Height="30" Margin="10,0,0,0"/>
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="Мои заявки"
+                   FontSize="25"
+                   FontWeight="Bold"/>
+
+                <TextBlock Text="Подача заявок и отслеживание их статуса"
+                   Foreground="Gray"
+                   Margin="0,3,0,0"/>
             </StackPanel>
 
-            <DataGrid Grid.Row="2" AutoGenerateColumns="True" IsReadOnly="True" Margin="0,10,0,0"/>
+            <!-- Статистика -->
+
+            <UniformGrid Grid.Row="1" Columns="3">
+
+                <Border Background="#F1F3F5" Margin="4" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="Всего заявок"/>
+                        <TextBlock x:Name="TxtTotalApplications"
+                           Text="0"
+                           FontSize="25"
+                           FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#F1F3F5" Margin="4" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="На рассмотрении"/>
+                        <TextBlock x:Name="TxtPendingApplications"
+                           Text="0"
+                           FontSize="25"
+                           FontWeight="Bold"
+                           Foreground="#D99B32"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#F1F3F5" Margin="4" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="Принятые"/>
+                        <TextBlock x:Name="TxtAcceptedApplications"
+                           Text="0"
+                           FontSize="25"
+                           FontWeight="Bold"
+                           Foreground="#299B62"/>
+                    </StackPanel>
+                </Border>
+
+            </UniformGrid>
+
+            <!-- Подача заявки -->
+
+            <Border Grid.Row="2"
+            Background="#F1F3F5"
+            Padding="10"
+            Margin="4">
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="160"/>
+                    </Grid.ColumnDefinitions>
+
+                    <ComboBox x:Name="ComboVacancies"
+                      Height="35"
+                      VerticalContentAlignment="Center"
+                      ToolTip="Выберите вакансию"/>
+
+                    <Button Grid.Column="1"
+                    Content="Подать заявку"
+                    Height="35"
+                    Margin="10,0,0,0"
+                    Background="#1683CE"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Click="BtnApply_Click"/>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Мои заявки -->
+
+            <DataGrid x:Name="ApplicationsDataGrid"
+              Grid.Row="3"
+              AutoGenerateColumns="False"
+              IsReadOnly="True"
+              CanUserAddRows="False"
+              Margin="4,10,4,4"
+              RowHeight="38">
+
+                <DataGrid.Columns>
+
+                    <DataGridTextColumn Header="№"
+                                Binding="{Binding ApplicationID}"
+                                Width="60"/>
+
+                    <DataGridTextColumn Header="Вакансия"
+                                Binding="{Binding VacancyName}"
+                                Width="2*"/>
+
+                    <DataGridTextColumn Header="Дата подачи"
+                                Binding="{Binding ApplicationDate}"
+                                Width="*"/>
+
+                    <DataGridTextColumn Header="Статус"
+                                Binding="{Binding Status}"
+                                Width="*"/>
+
+                </DataGrid.Columns>
+
+            </DataGrid>
+
         </Grid>
     </Grid>
 </Page>
