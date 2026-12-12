@@ -51,37 +51,37 @@
                         HorizontalContentAlignment="Center"
                         Click="HomeButton_Click"/>
 
-                    <Button Content="Вакансии"
+                    <Button x:Name="BtnVacancies" Content="Вакансии"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="VacanciesButton_Click"/>
 
-                    <Button Content="Кандидаты"
+                    <Button x:Name="BtnCandidates" Content="Кандидаты"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="CandidatesButton_Click"/>
 
-                    <Button Content="Заявки"
+                    <Button x:Name="BtnApplications" Content="Заявки"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="ApplicationsButton_Click"/>
 
-                    <Button Content="Собеседования"
+                    <Button x:Name="BtnInterviews" Content="Собеседования"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="InterviewsButton_Click"/>
 
-                    <Button Content="Сотрудники"
+                    <Button x:Name="BtnEmployees" Content="Сотрудники"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="EmployeesButton_Click"/>
 
-                    <Button Content="Отделы"
+                    <Button x:Name="BtnDepartments" Content="Отделы"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
@@ -90,19 +90,19 @@
                     <Separator Margin="5,12,5,12"
                            Background="#D5DADF"/>
 
-                    <Button Content="Админ-панель"
+                    <Button x:Name="BtnAdmin" Content="Админ-панель"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="AdminButton_Click"/>
 
-                    <Button Content="Менеджер-панель"
+                    <Button x:Name="BtnManager" Content="Менеджер-панель"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="ManagerButton_Click"/>
 
-                    <Button Content="Профиль"
+                    <Button x:Name="BtnProfile" Content="Профиль"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
@@ -167,7 +167,7 @@
                                FontSize="14"
                                Foreground="#555555"/>
 
-                        <TextBlock Text="0"
+                        <TextBlock x:Name="Stat1" Text="—"
                                FontSize="28"
                                FontWeight="Bold"
                                Foreground="#1683CE"
@@ -185,11 +185,11 @@
 
                     <StackPanel>
 
-                        <TextBlock Text="Кандидаты"
+                        <TextBlock x:Name="Label2" Text="Кандидаты"
                                FontSize="14"
                                Foreground="#555555"/>
 
-                        <TextBlock Text="0"
+                        <TextBlock x:Name="Stat2" Text="—"
                                FontSize="28"
                                FontWeight="Bold"
                                Foreground="#1683CE"
@@ -207,11 +207,11 @@
 
                     <StackPanel>
 
-                        <TextBlock Text="Заявки"
+                        <TextBlock x:Name="Label3" Text="Заявки"
                                FontSize="14"
                                Foreground="#555555"/>
 
-                        <TextBlock Text="0"
+                        <TextBlock x:Name="Stat3" Text="—"
                                FontSize="28"
                                FontWeight="Bold"
                                Foreground="#1683CE"
@@ -234,7 +234,7 @@
 
                 <StackPanel>
 
-                    <TextBlock Text="Добро пожаловать в ThunderRobot!"
+                    <TextBlock x:Name="WelcomeText" Text="Добро пожаловать в ThunderRobot!"
                            FontSize="21"
                            FontWeight="SemiBold"
                            Foreground="#252525"/>
@@ -257,7 +257,7 @@
                            Foreground="#555555"
                            Margin="0,4"/>
 
-                    <TextBlock Text="• Работа с кандидатами и заявками"
+                    <TextBlock x:Name="StaffInfo" Text="• Работа с кандидатами и заявками"
                            FontSize="14"
                            Foreground="#555555"
                            Margin="0,4"/>
@@ -267,7 +267,7 @@
                            Foreground="#555555"
                            Margin="0,4"/>
 
-                    <TextBlock Text="• Управление сотрудниками и отделами"
+                    <TextBlock x:Name="DepartmentInfo" Text="• Управление сотрудниками и отделами"
                            FontSize="14"
                            Foreground="#555555"
                            Margin="0,4"/>
