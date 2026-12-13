@@ -54,7 +54,8 @@
                         BorderThickness="0"
                         Click="VacanciesButton_Click"/>
 
-                    <Button Content="Кандидаты"
+                    <Button x:Name="BtnCandidates"
+                            Content="Кандидаты"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
@@ -72,13 +73,15 @@
                         BorderThickness="0"
                         Click="InterviewsButton_Click"/>
 
-                    <Button Content="Сотрудники"
+                    <Button x:Name="BtnEmployees"
+                            Content="Сотрудники"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="EmployeesButton_Click"/>
 
-                    <Button Content="Отделы"
+                    <Button x:Name="BtnDepartments"
+                            Content="Отделы"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
@@ -86,13 +89,15 @@
 
                     <Separator Margin="5,10"/>
 
-                    <Button Content="Админ-панель"
+                    <Button x:Name="BtnAdmin"
+                            Content="Админ-панель"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="AdminButton_Click"/>
 
-                    <Button Content="Менеджер-панель"
+                    <Button x:Name="BtnManager"
+                            Content="Менеджер-панель"
                         Height="34"
                         Background="Transparent"
                         BorderThickness="0"

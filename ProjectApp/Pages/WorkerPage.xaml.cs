@@ -81,5 +81,35 @@ namespace ProjectApp.Pages
         {
             NavigationService.Navigate(new AuthPage.LoginPage());
         }
+
+        private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
+        }
+
+        private void RefreshButton_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void ComboDepartment_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+        }
+
+        private void BtnViewWorker_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void BtnEditWorker_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void BtnAddWorker_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

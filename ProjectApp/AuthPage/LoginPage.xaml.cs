@@ -1,81 +1,124 @@
 ﻿using ProjectApp.Pages;
+using ProjectApp.Helpers;
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace ProjectApp.AuthPage
 {
-    public partial class LoginPage : Page
+public partial class LoginPage : Page
+{
+private string captchaCode;
+
+    private int failedAttempts = 0;
+
+    private static readonly Random random = new Random();
+
+    public LoginPage()
     {
-        private string captchaCode;
+        InitializeComponent();
 
-        private static readonly Random random = new Random();
+        CaptchaPanel.Visibility = Visibility.Collapsed;
+        TxtMessage.Visibility = Visibility.Collapsed;
 
-        public LoginPage()
+        GenerateCaptcha();
+    }
+
+    // Генерация CAPTCHA
+
+    private void GenerateCaptcha()
+    {
+        const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+        char[] code = new char[4];
+
+        for (int i = 0; i < code.Length; i++)
         {
-            InitializeComponent();
-
-            GenerateCaptcha();
+            code[i] = chars[random.Next(chars.Length)];
         }
 
- 
-        private void GenerateCaptcha()
+        captchaCode = new string(code);
+
+        TxtCaptchaCanvas.Text = captchaCode;
+        TxtCaptchaInput.Clear();
+    }
+
+    // Обновление CAPTCHA
+
+    private void BtnRefreshCaptcha_Click(object sender, RoutedEventArgs e)
+    {
+        GenerateCaptcha();
+    }
+
+    // Переход к регистрации
+
+    private void BtnGoToRegister_Click(object sender, RoutedEventArgs e)
+    {
+        NavigationService?.Navigate(new RegisterPage());
+    }
+
+    // Проверка SHA256
+
+    private bool VerifyPassword(string password, string storedHash)
+    {
+        using (SHA256 sha256 = SHA256.Create())
         {
-            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            byte[] bytes = Encoding.UTF8.GetBytes(password);
+            byte[] hash = sha256.ComputeHash(bytes);
 
-            char[] code = new char[4];
+            string calculatedHash =
+                BitConverter.ToString(hash)
+                .Replace("-", "")
+                .ToLowerInvariant();
 
-            for (int i = 0; i < code.Length; i++)
-            {
-                code[i] = chars[random.Next(chars.Length)];
-            }
+            return string.Equals(
+                calculatedHash,
+                storedHash,
+                StringComparison.OrdinalIgnoreCase);
+        }
+    }
 
-            captchaCode = new string(code);
+    // Отображение сообщения
 
-            TxtCaptchaCanvas.Text = captchaCode;
-            TxtCaptchaInput.Clear();
+    private void ShowError(string message)
+    {
+        TxtMessage.Text = message;
+        TxtMessage.Visibility = Visibility.Visible;
+    }
+
+    // Авторизация
+
+    private void BtnLogin_Click(object sender, RoutedEventArgs e)
+    {
+        TxtMessage.Visibility = Visibility.Collapsed;
+
+        string login = TxtLogin.Text.Trim();
+        string password = TxtPassword.Password;
+
+        if (string.IsNullOrWhiteSpace(login))
+        {
+            ShowError("Введите логин.");
+            return;
         }
 
-
-        private void BtnRefreshCaptcha_Click(object sender, RoutedEventArgs e)
+        if (string.IsNullOrWhiteSpace(password))
         {
-            GenerateCaptcha();
+            ShowError("Введите пароль.");
+            return;
         }
 
-        private void BtnGoToRegister_Click(object sender, RoutedEventArgs e)
+        // CAPTCHA обязательна после трех ошибок
+
+        if (failedAttempts >= 3)
         {
-            NavigationService?.Navigate(new RegisterPage());
-        }
-
-
-        private void BtnLogin_Click(object sender, RoutedEventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(TxtLogin.Text))
-            {
-                MessageBox.Show("Введите логин!");
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(TxtPassword.Password))
-            {
-                MessageBox.Show("Введите пароль!");
-                return;
-            }
+            CaptchaPanel.Visibility = Visibility.Visible;
 
             if (string.IsNullOrWhiteSpace(TxtCaptchaInput.Text))
             {
-                MessageBox.Show("Введите CAPTCHA!");
+                ShowError("Введите CAPTCHA.");
                 return;
             }
 
@@ -84,18 +127,67 @@ namespace ProjectApp.AuthPage
                 captchaCode,
                 StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show("Неверная CAPTCHA!");
+                ShowError("Неверная CAPTCHA.");
 
                 GenerateCaptcha();
-
                 return;
             }
+        }
 
-            MessageBox.Show("CAPTCHA успешно пройдена!");
+        try
+        {
+            using (var db = new DatabaseApplicationPersonalEntities())
+            {
+                var user = db.Users.FirstOrDefault(
+                    u => u.Login == login && u.IsActive);
 
+                if (user == null ||
+                    string.IsNullOrEmpty(user.PasswordHash) ||
+                    !VerifyPassword(password, user.PasswordHash))
+                {
+                    failedAttempts++;
 
-            NavigationService?.Navigate(new HomePage());
+                    TxtPassword.Clear();
+
+                    if (failedAttempts >= 3)
+                    {
+                        CaptchaPanel.Visibility = Visibility.Visible;
+                        GenerateCaptcha();
+
+                        ShowError(
+                            "Неверный логин или пароль. " +
+                            "Теперь требуется CAPTCHA.");
+                    }
+                    else
+                    {
+                        ShowError(
+                            "Неверный логин или пароль. " +
+                            "Попытка " + failedAttempts + " из 3.");
+                    }
+
+                    return;
+                }
+
+                // Успешная авторизация
+
+                CurrentUser.User = user;
+
+                failedAttempts = 0;
+
+                MessageBox.Show(
+                    "Вы успешно авторизовались!",
+                    "ThunderRobot",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                NavigationService?.Navigate(new HomePage());
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowError("Ошибка подключения к базе данных: " + ex.Message);
         }
     }
+}
 
 }

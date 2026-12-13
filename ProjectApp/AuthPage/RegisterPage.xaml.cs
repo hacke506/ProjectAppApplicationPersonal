@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data.Entity;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -20,11 +21,13 @@ namespace ProjectApp.AuthPage
         private void BtnRegister_Click(object sender, RoutedEventArgs e)
         {
             string login = TxtLogin.Text.Trim();
+            string firstName = TxtFirstName.Text.Trim();
+            string lastName = TxtLastName.Text.Trim();
             string email = TxtEmail.Text.Trim();
             string password = TxtPassword.Password;
             string confirmPassword = TxtConfirmPassword.Password;
 
-            if (login == "" || email == "" ||
+            if (login == "" || firstName == "" || lastName == "" || email == "" ||
                 password == "" || confirmPassword == "")
             {
                 MessageBox.Show("Заполните все поля!");
@@ -53,6 +56,8 @@ namespace ProjectApp.AuthPage
             {
                 using (var db = new DatabaseApplicationPersonalEntities())
                 {
+                    using (var transaction = db.Database.BeginTransaction())
+                    {
                     bool exists = db.Users.Any(u =>
                         u.Login == login || u.Email == email);
 
@@ -86,11 +91,14 @@ namespace ProjectApp.AuthPage
                     var candidate = new Candidates
                     {
                         UserID = user.UserID,
+                        FirstName = firstName,
+                        LastName = lastName,
                         Experience = 0
                     };
 
                     db.Candidates.Add(candidate);
                     db.SaveChanges();
+                    transaction.Commit();
 
                     MessageBox.Show(
                         "Регистрация успешно завершена!",
@@ -99,6 +107,7 @@ namespace ProjectApp.AuthPage
                         MessageBoxImage.Information);
 
                     NavigationService.Navigate(new LoginPage());
+                    }
                 }
             }
             catch (Exception ex)

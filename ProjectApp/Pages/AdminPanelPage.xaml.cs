@@ -1,23 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace ProjectApp.Pages
 {
-    /// <summary>
-    /// Логика взаимодействия для AdminPanelPage.xaml
-    /// </summary>
     public partial class AdminPanelPage : Page
     {
         public AdminPanelPage()
@@ -25,6 +11,9 @@ namespace ProjectApp.Pages
             InitializeComponent();
         }
 
+        // =====================================
+        // НАВИГАЦИЯ
+        // =====================================
 
         private void HomeButton_Click(object sender, RoutedEventArgs e)
         {
@@ -79,6 +68,66 @@ namespace ProjectApp.Pages
         private void ExitButton_Click(object sender, RoutedEventArgs e)
         {
             NavigationService.Navigate(new AuthPage.LoginPage());
+        }
+
+
+        private void TxtSearch_TextChanged(
+            object sender,
+            TextChangedEventArgs e)
+        {
+            // Фильтрацию добавим после проверки
+            // названий DataGrid и модели пользователей.
+        }
+
+
+
+        private void RefreshButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            // Здесь будет обновление данных пользователей
+            // из SQL Server.
+        }
+
+
+
+        private void ComboRoleFilter_SelectionChanged(
+            object sender,
+            SelectionChangedEventArgs e)
+        {
+            // Здесь будет фильтрация пользователей
+            // по выбранной роли.
+        }
+
+
+
+        private void BtnChangeRole_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            MessageBox.Show(
+                "Для изменения роли сначала выберите пользователя.",
+                "Управление ролями",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+
+
+
+        private void BtnBlockUser_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            MessageBox.Show(
+                "Для блокировки сначала выберите пользователя.",
+                "Управление пользователями",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+
+        private void StatisticButton_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new Carts.StatisticAdminPage());
         }
     }
 }

@@ -51,7 +51,7 @@
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="65"/>
-                <RowDefinition Height="100"/>
+                <RowDefinition Height="1"/>
                 <RowDefinition Height="75"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
@@ -70,41 +70,7 @@
 
             <!-- Статистика -->
 
-            <UniformGrid Grid.Row="1" Columns="3">
-
-                <Border Background="#F1F3F5" Margin="4" Padding="12">
-                    <StackPanel>
-                        <TextBlock Text="Всего заявок"/>
-                        <TextBlock x:Name="TxtTotalApplications"
-                           Text="0"
-                           FontSize="25"
-                           FontWeight="Bold"/>
-                    </StackPanel>
-                </Border>
-
-                <Border Background="#F1F3F5" Margin="4" Padding="12">
-                    <StackPanel>
-                        <TextBlock Text="На рассмотрении"/>
-                        <TextBlock x:Name="TxtPendingApplications"
-                           Text="0"
-                           FontSize="25"
-                           FontWeight="Bold"
-                           Foreground="#D99B32"/>
-                    </StackPanel>
-                </Border>
-
-                <Border Background="#F1F3F5" Margin="4" Padding="12">
-                    <StackPanel>
-                        <TextBlock Text="Принятые"/>
-                        <TextBlock x:Name="TxtAcceptedApplications"
-                           Text="0"
-                           FontSize="25"
-                           FontWeight="Bold"
-                           Foreground="#299B62"/>
-                    </StackPanel>
-                </Border>
-
-            </UniformGrid>
+ 
 
             <!-- Подача заявки -->
 

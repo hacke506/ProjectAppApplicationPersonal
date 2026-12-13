@@ -80,5 +80,8 @@ namespace ProjectApp.Pages
         {
             NavigationService.Navigate(new AuthPage.LoginPage());
         }
+        private void BtnApply_Click(object sender, RoutedEventArgs e)
+        {
+        }
     }
 }

@@ -62,22 +62,23 @@
                 <StackPanel Margin="0,10,15,0">
 
                     <TextBlock Text="Имя"/>
-                    <TextBox Height="30" Margin="0,5,0,12"/>
+                    <TextBox x:Name="TxtFirstName" Height="30" Margin="0,5,0,12"/>
 
                     <TextBlock Text="Фамилия"/>
-                    <TextBox Height="30" Margin="0,5,0,12"/>
+                    <TextBox x:Name="TxtLastName" Height="30" Margin="0,5,0,12"/>
 
                     <TextBlock Text="Логин"/>
-                    <TextBox Height="30" Margin="0,5,0,12"/>
+                    <TextBox x:Name="TxtLogin" Height="30" Margin="0,5,0,12" IsReadOnly="True"/>
 
                     <TextBlock Text="Электронная почта"/>
-                    <TextBox Height="30" Margin="0,5,0,12"/>
+                    <TextBox x:Name="TxtEmail" Height="30" Margin="0,5,0,12"/>
 
                     <TextBlock Text="Телефон"/>
-                    <TextBox Height="30" Margin="0,5,0,12"/>
+                    <TextBox x:Name="TxtPhone" Height="30" Margin="0,5,0,12"/>
 
                     <Button Content="Сохранить" Width="120" Height="32"
-                            HorizontalAlignment="Left" Margin="0,15,0,0"/>
+                            HorizontalAlignment="Left" Margin="0,15,0,0"
+                            Click="SaveButton_Click"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1">

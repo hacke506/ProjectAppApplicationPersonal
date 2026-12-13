@@ -88,13 +88,15 @@
 
                     <Separator Margin="5,10"/>
 
-                    <Button Content="Админ-панель"
+                    <Button x:Name="BtnAdmin"
+                            Content="Админ-панель"
                             Height="34"
                             Background="Transparent"
                             BorderThickness="0"
                             Click="AdminButton_Click"/>
 
-                    <Button Content="Менеджер-панель"
+                    <Button x:Name="BtnManager"
+                            Content="Менеджер-панель"
                             Height="34"
                             Background="Transparent"
                             BorderThickness="0"
@@ -125,7 +127,7 @@
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="65"/>
-                <RowDefinition Height="110"/>
+                <RowDefinition Height="11"/>
                 <RowDefinition Height="55"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="55"/>
@@ -149,76 +151,7 @@
 
             <!-- Статистика -->
 
-            <UniformGrid Grid.Row="1"
-                         Columns="3">
 
-                <Border Background="#F1F3F5"
-                        BorderBrush="#E1E5E9"
-                        BorderThickness="1"
-                        Margin="4"
-                        Padding="14">
-
-                    <StackPanel>
-
-                        <TextBlock Text="Всего кандидатов"
-                                   Foreground="#555555"/>
-
-                        <TextBlock x:Name="TxtTotalCandidates"
-                                   Text="0"
-                                   FontSize="27"
-                                   FontWeight="Bold"
-                                   Foreground="#1683CE"
-                                   Margin="0,5,0,0"/>
-
-                    </StackPanel>
-
-                </Border>
-
-                <Border Background="#F1F3F5"
-                        BorderBrush="#E1E5E9"
-                        BorderThickness="1"
-                        Margin="4"
-                        Padding="14">
-
-                    <StackPanel>
-
-                        <TextBlock Text="Новые кандидаты"
-                                   Foreground="#555555"/>
-
-                        <TextBlock x:Name="TxtNewCandidates"
-                                   Text="0"
-                                   FontSize="27"
-                                   FontWeight="Bold"
-                                   Foreground="#D99B32"
-                                   Margin="0,5,0,0"/>
-
-                    </StackPanel>
-
-                </Border>
-
-                <Border Background="#F1F3F5"
-                        BorderBrush="#E1E5E9"
-                        BorderThickness="1"
-                        Margin="4"
-                        Padding="14">
-
-                    <StackPanel>
-
-                        <TextBlock Text="Принятые сотрудники"
-                                   Foreground="#555555"/>
-
-                        <TextBlock x:Name="TxtHiredCandidates"
-                                   Text="0"
-                                   FontSize="27"
-                                   FontWeight="Bold"
-                                   Foreground="#299B62"
-                                   Margin="0,5,0,0"/>
-
-                    </StackPanel>
-
-                </Border>
-
-            </UniformGrid>
 
             <!-- Поиск -->
 

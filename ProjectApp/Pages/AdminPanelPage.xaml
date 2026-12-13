@@ -125,7 +125,7 @@
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="65"/>
-                <RowDefinition Height="110"/>
+                <RowDefinition Height="1"/>
                 <RowDefinition Height="55"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="55"/>
@@ -149,76 +149,7 @@
 
             <!-- Статистика -->
 
-            <UniformGrid Grid.Row="1"
-                         Columns="3">
 
-                <Border Background="#F1F3F5"
-                        BorderBrush="#E1E5E9"
-                        BorderThickness="1"
-                        Margin="4"
-                        Padding="14">
-
-                    <StackPanel>
-
-                        <TextBlock Text="Всего пользователей"
-                                   Foreground="#555555"/>
-
-                        <TextBlock x:Name="TxtTotalUsers"
-                                   Text="0"
-                                   FontSize="27"
-                                   FontWeight="Bold"
-                                   Foreground="#1683CE"
-                                   Margin="0,5,0,0"/>
-
-                    </StackPanel>
-
-                </Border>
-
-                <Border Background="#F1F3F5"
-                        BorderBrush="#E1E5E9"
-                        BorderThickness="1"
-                        Margin="4"
-                        Padding="14">
-
-                    <StackPanel>
-
-                        <TextBlock Text="Активные аккаунты"
-                                   Foreground="#555555"/>
-
-                        <TextBlock x:Name="TxtActiveUsers"
-                                   Text="0"
-                                   FontSize="27"
-                                   FontWeight="Bold"
-                                   Foreground="#299B62"
-                                   Margin="0,5,0,0"/>
-
-                    </StackPanel>
-
-                </Border>
-
-                <Border Background="#F1F3F5"
-                        BorderBrush="#E1E5E9"
-                        BorderThickness="1"
-                        Margin="4"
-                        Padding="14">
-
-                    <StackPanel>
-
-                        <TextBlock Text="Заблокированные"
-                                   Foreground="#555555"/>
-
-                        <TextBlock x:Name="TxtBlockedUsers"
-                                   Text="0"
-                                   FontSize="27"
-                                   FontWeight="Bold"
-                                   Foreground="#D9534F"
-                                   Margin="0,5,0,0"/>
-
-                    </StackPanel>
-
-                </Border>
-
-            </UniformGrid>
 
             <!-- Поиск и фильтры -->
 
@@ -268,7 +199,7 @@
 
             <!-- Таблица пользователей -->
 
-            <Grid Grid.Row="3">
+            <Grid Grid.Row="3" Margin="0,0,0,28">
 
                 <Grid.RowDefinitions>
                     <RowDefinition Height="35"/>
@@ -328,10 +259,20 @@
             <Border Grid.Row="4"
                     Background="#F1F3F5"
                     Padding="8"
-                    Margin="4">
+                    Margin="4,0,4,0">
 
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Right">
+
+
+                    <Button Content="Статистика"
+                            Width="125"
+                            Height="34"
+                            Margin="4"
+                            Background="White"
+                            Foreground="#1683CE"
+                            BorderBrush="#B7D5F5"
+                            Click="StatisticButton_Click"/>
 
                     <Button Content="Обновить список"
                             Width="125"
