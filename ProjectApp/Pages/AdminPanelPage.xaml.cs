@@ -158,6 +158,16 @@ namespace ProjectApp.Pages
             }
         }
 
+        private void UserSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (BtnBlockUser == null) return;
+            var row = UsersDataGrid.SelectedItem as UserRow;
+            BtnBlockUser.IsEnabled = row != null && row.UserID != CurrentUser.User?.UserID;
+            BtnBlockUser.Content = row?.IsActive == false ? "Разблокировать" : "Заблокировать";
+            BtnBlockUser.Background = row?.IsActive == false ? System.Windows.Media.Brushes.SeaGreen :
+                System.Windows.Media.Brushes.Firebrick;
+        }
+
         private void BtnBlockUser_Click(object sender, RoutedEventArgs e)
         {
             var selected = SelectedUser();
@@ -212,6 +222,7 @@ namespace ProjectApp.Pages
             public string Email { get; set; }
             public string RoleName { get; set; }
             public bool IsActive { get; set; }
+            public string AccessLabel => IsActive ? "Разрешён" : "Заблокирован";
         }
     }
 }

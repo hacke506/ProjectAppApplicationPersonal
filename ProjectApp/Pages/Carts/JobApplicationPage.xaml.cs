@@ -26,19 +26,36 @@ namespace ProjectApp.Pages.Carts
         };
 
         private readonly int? initialVacancyId;
+        private readonly int? readOnlyApplicationId;
+        private bool awaitingConfirmation;
         internal Window ApplicationHost { get; set; }
 
-        public JobApplicationPage(int? initialVacancyId = null)
+        public JobApplicationPage(int? initialVacancyId = null, int? readOnlyApplicationId = null)
         {
             this.initialVacancyId = initialVacancyId;
+            this.readOnlyApplicationId = readOnlyApplicationId;
             InitializeComponent();
             DataContext = this;
             Loaded += JobApplicationPage_Loaded;
             ComboStatus.SelectionChanged += ComboStatus_SelectionChanged;
+            foreach (var field in ApplicationFields())
+                field.TextChanged += ApplicationField_TextChanged;
+        }
+
+        private TextBox[] ApplicationFields()
+        {
+            return new[] { FormLastName, FormFirstName, FormMiddleName, FormPhone, FormCity, FormPostalCode, FormExperience };
         }
 
         private void JobApplicationPage_Loaded(object sender, RoutedEventArgs e)
         {
+            if (readOnlyApplicationId.HasValue)
+            {
+                if (CurrentUser.IsCandidate)
+                    LoadSavedApplication(readOnlyApplicationId.Value);
+                return;
+            }
+
             if (CurrentUser.IsCandidate)
             {
                 CandidateForm.Visibility = Visibility.Visible;
@@ -74,6 +91,57 @@ namespace ProjectApp.Pages.Carts
             {
                 ManagementPanel.Visibility = Visibility.Visible;
                 LoadApplications();
+            }
+        }
+
+        private void LoadSavedApplication(int applicationId)
+        {
+            try
+            {
+                using (var db = new DatabaseApplicationPersonalEntities())
+                {
+                    int userId = CurrentUser.User.UserID;
+                    var saved = db.Applications
+                        .Where(a => a.ApplicationID == applicationId && a.Candidates.UserID == userId)
+                        .Select(a => new
+                        {
+                            a.ApplicationDate, a.Status, a.FirstName, a.LastName, a.MiddleName,
+                            a.Phone, a.City, a.PostalCode, a.Experience, a.Vacancies.Position
+                        })
+                        .FirstOrDefault();
+
+                    if (saved == null)
+                    {
+                        MessageBox.Show("Заявка недоступна.");
+                        ApplicationHost?.Close();
+                        return;
+                    }
+
+                    FormTitle.Text = "Заявка №" + applicationId;
+                    ApplicationDetails.Text = $"{saved.ApplicationDate:dd.MM.yyyy HH:mm} · {saved.Status} · Только чтение";
+                    ApplicationDetails.Visibility = Visibility.Visible;
+                    foreach (var field in ApplicationFields())
+                        field.IsReadOnly = true;
+
+                    FormLastName.Text = saved.LastName ?? "";
+                    FormFirstName.Text = saved.FirstName ?? "";
+                    FormMiddleName.Text = saved.MiddleName ?? "";
+                    FormPhone.Text = saved.Phone ?? "";
+                    FormCity.Text = saved.City ?? "";
+                    FormPostalCode.Text = saved.PostalCode ?? "";
+                    FormExperience.Text = saved.Experience?.ToString() ?? "Не указан";
+                    FormExperience.ToolTip = null;
+                    SavedPosition.Text = saved.Position ?? "";
+                    SavedPosition.Visibility = Visibility.Visible;
+                    PositionCombo.Visibility = Visibility.Collapsed;
+                    SubmitButton.Visibility = Visibility.Collapsed;
+                    CandidateForm.Visibility = Visibility.Visible;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось открыть заявку: " + ex.Message);
+                ApplicationHost?.Close();
             }
         }
 
@@ -247,14 +315,61 @@ namespace ProjectApp.Pages.Carts
         private void PositionCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (SubmitButton != null)
+            {
                 SubmitButton.IsEnabled = PositionCombo.SelectedItem != null;
+                ResetConfirmation();
+            }
+        }
+
+        private void ApplicationField_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            ResetConfirmation();
+        }
+
+        private void ResetConfirmation()
+        {
+            if (!awaitingConfirmation)
+                return;
+
+            awaitingConfirmation = false;
+            SubmitButton.Content = "Отправить заявку";
+            FormMessage.Text = "";
         }
 
         private void SubmitButton_Click(object sender, RoutedEventArgs e)
         {
-            if (!CurrentUser.IsCandidate || !(PositionCombo.SelectedValue is int vacancyId))
+            if (readOnlyApplicationId.HasValue || !CurrentUser.IsCandidate ||
+                !(PositionCombo.SelectedValue is int vacancyId))
                 return;
 
+            if (new[] { FormFirstName.Text, FormPhone.Text, FormCity.Text, FormPostalCode.Text }
+                .Any(string.IsNullOrWhiteSpace))
+            {
+                FormMessage.Text = "Заполните имя, телефон, город и почтовый индекс.";
+                return;
+            }
+
+            int? experience = null;
+            if (!string.IsNullOrWhiteSpace(FormExperience.Text))
+            {
+                if (!int.TryParse(FormExperience.Text.Trim(), out int years) || years < 0)
+                {
+                    FormMessage.Text = "Укажите опыт в полных годах. Если опыта нет, введите 0.";
+                    FormExperience.Focus();
+                    return;
+                }
+                experience = years;
+            }
+
+            if (!awaitingConfirmation)
+            {
+                awaitingConfirmation = true;
+                FormMessage.Text = "Проверьте ещё раз данные и выбранную должность. Для отправки нажмите кнопку повторно.";
+                SubmitButton.Content = "Подтвердить и отправить";
+                return;
+            }
+
+            ResetConfirmation();
             try
             {
                 using (var db = new DatabaseApplicationPersonalEntities())
@@ -275,16 +390,10 @@ namespace ProjectApp.Pages.Carts
                         Phone = FormPhone.Text.Trim(),
                         City = FormCity.Text.Trim(),
                         PostalCode = FormPostalCode.Text.Trim(),
+                        Experience = experience,
                         CandidateID = candidate.CandidateID,
                         VacancyID = vacancyId
                     };
-
-                    if (new[] { application.FirstName, application.Phone,
-                        application.City, application.PostalCode }.Any(string.IsNullOrWhiteSpace))
-                    {
-                        FormMessage.Text = "Заполните имя, телефон, город и почтовый индекс.";
-                        return;
-                    }
 
                     if (ApplicationHelper.CreateApplication(application))
                     {

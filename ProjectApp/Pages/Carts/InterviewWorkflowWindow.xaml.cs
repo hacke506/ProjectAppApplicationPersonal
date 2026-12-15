@@ -19,8 +19,12 @@ namespace ProjectApp.Pages.Carts
         private readonly int applicationId;
         private readonly bool staff;
         private readonly Dictionary<int, TextBox> answers = new Dictionary<int, TextBox>();
-        private TextBox slotsText;
-        private TextBox questionsText;
+        private TextBox interviewDate;
+        private readonly List<TextBox> timesInput = new List<TextBox>();
+        private readonly List<TextBox> questionsInput = new List<TextBox>();
+        private TextBox hireDate;
+        private TextBox salary;
+        private TextBox contract;
         private ComboBox slots;
         private string originalStatus;
 
@@ -120,6 +124,7 @@ namespace ProjectApp.Pages.Carts
                 .Where(part => !string.IsNullOrWhiteSpace(part)));
             AddLabel(name);
             AddLabel("Телефон: " + (application.Phone ?? profile.Phone ?? "не указан"));
+            AddLabel("Опыт по специальности (лет): " + (application.Experience?.ToString() ?? "не указан"));
             string address = string.Join(", ", new[] { application.City ?? profile.City,
                 application.PostalCode ?? profile.PostalCode }.Where(part => !string.IsNullOrWhiteSpace(part)));
             if (address.Length > 0)
@@ -130,11 +135,7 @@ namespace ProjectApp.Pages.Carts
 
             if (application.Status == Pending)
             {
-                AddLabel("Варианты времени по местному времени, по одному на строку. Формат: дд.мм.гггг чч:мм");
-                slotsText = AddTextBox("", 4000);
-                AddLabel("Вопросы по должности, по одному на строку");
-                questionsText = AddTextBox("", 12000);
-                ShowSave("Предложить время");
+                ShowSave("Одобрить заявку");
                 return;
             }
 
@@ -148,9 +149,58 @@ namespace ProjectApp.Pages.Carts
             }
 
             if (application.Status == Answered)
-                AddLabel("Для найма закройте окно и нажмите «Оформить на работу» в списке заявок.");
+                ShowSave("Принять на работу");
 
             ShowQuestions(interview, false);
+        }
+
+        private void ShowInvitation()
+        {
+            AddLabel("Дата собеседования (дд.мм.гггг)");
+            interviewDate = AddTextBox("", 10);
+            interviewDate.AcceptsReturn = false;
+            interviewDate.MinHeight = 32;
+            AddInputGroup("Время (чч:мм)", timesInput, 5);
+            AddInputGroup("Вопросы кандидату", questionsInput, 1000);
+            StatusText.Text = "Заявка будет одобрена при отправке приглашения.";
+            ShowSave("Отправить приглашение");
+            interviewDate.Focus();
+        }
+
+        private void AddInputGroup(string title, List<TextBox> inputs, int limit)
+        {
+            var header = new DockPanel { Margin = new Thickness(0, 10, 0, 6) };
+            var add = new Button { Content = "+", Width = 32, Height = 30,
+                ToolTip = limit == 5 ? "Добавить время" : "Добавить вопрос" };
+            DockPanel.SetDock(add, Dock.Right);
+            header.Children.Add(add);
+            header.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center });
+            Fields.Children.Add(header);
+            var rows = new StackPanel();
+            Fields.Children.Add(rows);
+            add.Click += (sender, args) =>
+            {
+                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+                var input = new TextBox { MaxLength = limit, MinHeight = limit == 5 ? 32 : 54,
+                    Padding = new Thickness(7), TextWrapping = TextWrapping.Wrap, AcceptsReturn = limit > 5 };
+                var remove = new Button { Content = "×", ToolTip = "Удалить", Width = 32, Height = 30,
+                    Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top };
+                remove.Click += (source, click) =>
+                {
+                    if (inputs.Count == 1) { input.Clear(); return; }
+                    inputs.Remove(input);
+                    rows.Children.Remove(row);
+                };
+                DockPanel.SetDock(remove, Dock.Right);
+                row.Children.Add(remove);
+                row.Children.Add(input);
+                rows.Children.Add(row);
+                inputs.Add(input);
+                input.Focus();
+                input.BringIntoView();
+            };
+            add.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
 
         private void ShowQuestions(Interviews interview, bool editable)
@@ -199,12 +249,47 @@ namespace ProjectApp.Pages.Carts
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
+            if (staff && originalStatus == Pending && interviewDate == null)
+            {
+                ShowInvitation();
+                return;
+            }
+            if (staff && originalStatus == Answered)
+            {
+                if (hireDate == null)
+                {
+                    AddLabel("Дата выхода (дд.мм.гггг)");
+                    hireDate = AddTextBox(DateTime.Today.ToString("dd.MM.yyyy"), 10);
+                    AddLabel("Оклад");
+                    salary = AddTextBox("", 15);
+                    AddLabel("Номер договора");
+                    contract = AddTextBox("", 50);
+                    foreach (var field in new[] { hireDate, salary, contract })
+                    {
+                        field.AcceptsReturn = false;
+                        field.MinHeight = 32;
+                    }
+                    ShowSave("Оформить сотрудника");
+                    contract.BringIntoView();
+                    salary.Focus();
+                    return;
+                }
+                if (!DateTime.TryParseExact(hireDate.Text.Trim(), "dd.MM.yyyy", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var date) || !decimal.TryParse(salary.Text, out var amount))
+                {
+                    StatusText.Text = "Проверьте дату выхода и оклад.";
+                    return;
+                }
+                if (ApplicationHelper.HireApplication(applicationId, date, amount, contract.Text))
+                    DialogResult = true;
+                return;
+            }
             SaveChange((db, application) =>
             {
                 if (staff && application.Status == Pending)
                     OfferInterview(db, application);
                 else if (!staff && application.Status == AwaitingSlot)
-                    SelectSlot(application);
+                    SelectSlot(db, application);
                 else if (!staff && application.Status == Scheduled)
                     SubmitAnswers(db, application);
                 else
@@ -267,11 +352,11 @@ namespace ProjectApp.Pages.Carts
         {
             var now = DateTime.UtcNow;
             var deadline = now.AddDays(5);
-            var questions = Lines(questionsText.Text);
-            var requestedSlots = Lines(slotsText.Text);
+            var questions = questionsInput.Select(q => q.Text.Trim()).ToArray();
+            var requestedSlots = timesInput.Select(t => interviewDate.Text.Trim() + " " + t.Text.Trim()).ToArray();
             var times = new List<DateTime>();
 
-            if (questions.Length == 0 || questions.Any(q => q.Length > 1000) || requestedSlots.Length == 0)
+            if (questions.Length == 0 || questions.Any(q => string.IsNullOrWhiteSpace(q) || q.Length > 1000) || requestedSlots.Length == 0)
                 throw new InvalidOperationException("Введите хотя бы один вопрос и один вариант времени. Вопрос — до 1000 символов.");
 
             foreach (var value in requestedSlots)
@@ -293,6 +378,7 @@ namespace ProjectApp.Pages.Carts
                 throw new InvalidOperationException("Уберите повторяющееся время.");
 
             int staffId = CurrentUser.User.UserID;
+            CheckAvailability(db, staffId, application.ApplicationID, times, 30);
             var interview = new Interviews
             {
                 ApplicationID = application.ApplicationID,
@@ -320,7 +406,26 @@ namespace ProjectApp.Pages.Carts
             application.SchedulingDeadlineUtc = deadline;
         }
 
-        private void SelectSlot(Applications application)
+        private static void CheckAvailability(DatabaseApplicationPersonalEntities db, int staffId,
+            int applicationId, List<DateTime> times, int duration)
+        {
+            var end = times.Max().AddMinutes(duration);
+            var busy = db.InterviewSlots.Where(s => s.Interviews.InterviewerID == staffId &&
+                s.Interviews.ApplicationID != applicationId && s.StartsAtUtc < end &&
+                (s.Interviews.Applications.Status == AwaitingSlot ||
+                 (s.Interviews.Applications.Status == Scheduled && s.Interviews.SelectedSlotID == s.SlotID)))
+                .Select(s => new { s.StartsAtUtc, s.Interviews.Duration }).ToList();
+
+            foreach (var time in times)
+            {
+                if (busy.Any(b => b.StartsAtUtc < time.AddMinutes(duration) &&
+                    b.StartsAtUtc.AddMinutes(b.Duration) > time))
+                    throw new InvalidOperationException("Время " + LocalTime(time) +
+                        " уже занято у менеджера. Выберите другое время.");
+            }
+        }
+
+        private void SelectSlot(DatabaseApplicationPersonalEntities db, Applications application)
         {
             var selected = slots?.SelectedItem as SlotOption;
             var interview = application.Interviews.OrderByDescending(i => i.InterviewID).FirstOrDefault();
@@ -331,6 +436,8 @@ namespace ProjectApp.Pages.Carts
                 application.SchedulingDeadlineUtc.Value <= now || slot.StartsAtUtc > application.SchedulingDeadlineUtc.Value)
                 throw new InvalidOperationException("Выберите доступный вариант времени до истечения срока.");
 
+            CheckAvailability(db, interview.InterviewerID, application.ApplicationID,
+                new List<DateTime> { slot.StartsAtUtc }, interview.Duration);
             interview.SelectedSlotID = slot.SlotID;
             interview.InterviewDate = DateTime.SpecifyKind(slot.StartsAtUtc, DateTimeKind.Utc).ToLocalTime();
             application.Status = Scheduled;
@@ -363,12 +470,6 @@ namespace ProjectApp.Pages.Carts
 
             interview.Status = "Завершено";
             application.Status = Answered;
-        }
-
-        private static string[] Lines(string value)
-        {
-            return value.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(line => line.Trim()).Where(line => line.Length > 0).ToArray();
         }
 
         private static string LocalTime(DateTime utc)

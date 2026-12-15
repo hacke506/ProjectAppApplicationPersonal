@@ -65,7 +65,11 @@
                     BorderThickness="0"
                     Click="BtnApply_Click"/>
                     <Button Content="Открыть заявку" Height="35" Padding="10,0" Margin="0,3,0,3"
+                            Click="ViewApplication_Click"/>
+                    <Button Content="Собеседование" Height="35" Padding="10,0" Margin="8,3,0,3"
                             Click="OpenApplication_Click"/>
+                    <Button Content="Обновить" Height="35" Padding="10,0" Margin="8,3,0,3"
+                            Click="RefreshStaffApplications_Click"/>
 
                 </WrapPanel>
 

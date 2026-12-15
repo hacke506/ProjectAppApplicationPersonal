@@ -74,6 +74,8 @@ BEGIN TRY
         ALTER TABLE dbo.Applications ADD City nvarchar(100) NULL;
     IF COL_LENGTH(N'dbo.Applications', N'PostalCode') IS NULL
         ALTER TABLE dbo.Applications ADD PostalCode nvarchar(12) NULL;
+    IF COL_LENGTH(N'dbo.Applications', N'Experience') IS NULL
+        ALTER TABLE dbo.Applications ADD Experience int NULL;
     IF COL_LENGTH(N'dbo.Applications', N'SchedulingDeadlineUtc') IS NULL
         ALTER TABLE dbo.Applications ADD SchedulingDeadlineUtc datetime2(0) NULL;
 

@@ -132,7 +132,8 @@
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel MaxWidth="460" Margin="24,16,24,8" VerticalAlignment="Top">
-                <TextBlock Text="Заявка на работу" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
+                <TextBlock x:Name="FormTitle" Text="Заявка на работу" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
+                <TextBlock x:Name="ApplicationDetails" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,12"/>
                 <TextBlock Text="Фамилия (если есть)" Margin="0,0,0,4"/>
                 <TextBox x:Name="FormLastName" MaxLength="50" MinHeight="30" Margin="0,0,0,10"/>
                 <TextBlock Text="Имя" Margin="0,0,0,4"/>
@@ -145,6 +146,9 @@
                 <TextBox x:Name="FormCity" MaxLength="100" MinHeight="30" Margin="0,0,0,10"/>
                 <TextBlock Text="Почтовый индекс" Margin="0,0,0,4"/>
                 <TextBox x:Name="FormPostalCode" MaxLength="12" MinHeight="30" Margin="0,0,0,10"/>
+                <TextBlock Text="Опыт работы по специальности (полных лет)" Margin="0,0,0,4"/>
+                <TextBox x:Name="FormExperience" MaxLength="2" MinHeight="30" Margin="0,0,0,10"
+                         ToolTip="Если опыта нет, укажите 0"/>
                 <TextBlock Text="Должность" Margin="0,0,0,6"/>
                 <ComboBox x:Name="PositionCombo" Height="34" SelectedValuePath="VacancyID"
                           SelectionChanged="PositionCombo_SelectionChanged">
@@ -157,6 +161,8 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
+                <TextBox x:Name="SavedPosition" IsReadOnly="True" Visibility="Collapsed"
+                         TextWrapping="Wrap" MinHeight="30"/>
             </StackPanel>
             </ScrollViewer>
         </DockPanel>

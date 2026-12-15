@@ -6,7 +6,7 @@
       xmlns:local="clr-namespace:ProjectApp.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="AbouthCompanyPage"  Background="White" >
+      Title="О компании" Background="White">
 
     <Grid>
         <Grid.ColumnDefinitions>
@@ -14,10 +14,16 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <navigation:SectionNavigation xmlns:navigation="clr-namespace:ProjectApp.Pages"/>
-        <StackPanel Grid.Column="1" Margin="24">
-            <TextBlock Text="О компании" FontSize="26" FontWeight="Bold"/>
-            <TextBlock Text="ThunderRobot" Margin="0,10,0,0" FontSize="16"/>
-        </StackPanel>
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24" MaxWidth="720" HorizontalAlignment="Left">
+                <TextBlock Text="О компании" FontSize="26" FontWeight="Bold"/>
+                <TextBlock Text="ThunderRobot" Margin="0,12,0,0" FontSize="21" FontWeight="SemiBold"/>
+                <TextBlock Margin="0,12,0,0" FontSize="15" TextWrapping="Wrap"
+                           Text="ThunderRobot собирает, ремонтирует и обслуживает компьютеры. Команда разрабатывает операционную систему, прикладные программы и драйверы. Специалисты технической поддержки помогают пользователям настроить оборудование и отвечают на вопросы о работе программ."/>
+                <TextBlock Margin="0,12,0,0" FontSize="15" TextWrapping="Wrap"
+                           Text="Компания использует это приложение для подбора сотрудников. В разделе «Вакансии» можно посмотреть открытые должности, выбрать подходящую и подать заявку."/>
+            </StackPanel>
+        </ScrollViewer>
         
     </Grid>
 </Page>

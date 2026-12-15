@@ -45,7 +45,6 @@ namespace ProjectApp.Pages
                     .Where(c => search == "" || c.FirstName.Contains(search) || c.LastName.Contains(search))
                     .OrderBy(c => c.LastName)
                     .ThenBy(c => c.FirstName)
-                    .ToList()
                     .Select(c => new
                     {
                         c.CandidateID,
@@ -53,7 +52,8 @@ namespace ProjectApp.Pages
                         c.LastName,
                         Email = c.Users.Email,
                         c.Phone,
-                        c.Experience
+                        Experience = c.Applications.OrderByDescending(a => a.ApplicationDate)
+                            .ThenByDescending(a => a.ApplicationID).Select(a => a.Experience).FirstOrDefault()
                     })
                     .ToList();
 

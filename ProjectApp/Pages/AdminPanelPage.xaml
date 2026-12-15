@@ -108,7 +108,7 @@
                            Foreground="#333333"
                            VerticalAlignment="Center"/>
 
-                <DataGrid x:Name="UsersDataGrid"
+                <DataGrid x:Name="UsersDataGrid" SelectionChanged="UserSelectionChanged"
                           d:ItemsSource="{d:SampleData ItemCount=3}"
                           Grid.Row="1"
                           AutoGenerateColumns="False"
@@ -141,9 +141,27 @@
                                             Binding="{Binding RoleName}"
                                             Width="*"/>
 
-                        <DataGridCheckBoxColumn Header="Активен"
-                                                Binding="{Binding IsActive}"
-                                                Width="85"/>
+                        <DataGridTemplateColumn Header="Доступ" Width="135">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0">
+                                        <Image>
+                                            <Image.Style>
+                                                <Style TargetType="Image" BasedOn="{StaticResource SmallIcon}">
+                                                    <Setter Property="Source" Value="/Icons/Status/Blocked.png"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                            <Setter Property="Source" Value="/Icons/Status/Allowed.png"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Image.Style>
+                                        </Image>
+                                        <TextBlock Text="{Binding AccessLabel}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
 
                     </DataGrid.Columns>
 
@@ -190,7 +208,7 @@
                             Click="BtnChangeRole_Click"/>
 
                     <Button x:Name="BtnBlockUser"
-                            Content="Блокировка"
+                            Content="Заблокировать" IsEnabled="False"
                             Width="125"
                             Height="34"
                             Margin="4"

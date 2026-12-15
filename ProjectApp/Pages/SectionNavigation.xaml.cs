@@ -57,6 +57,7 @@ namespace ProjectApp.Pages
                 case nameof(InterviewsPage): navigation.Navigate(new InterviewsPage()); break;
                 case nameof(WorkerPage) when isStaff: navigation.Navigate(new WorkerPage()); break;
                 case nameof(OtgelPage) when isStaff: navigation.Navigate(new OtgelPage()); break;
+                case nameof(AbouthCompanyPage): navigation.Navigate(new AbouthCompanyPage()); break;
                 case nameof(ProfilePage): navigation.Navigate(new ProfilePage()); break;
                 case nameof(ManagerPanelPage) when CurrentUser.IsManager: navigation.Navigate(new ManagerPanelPage()); break;
                 case nameof(AdminPanelPage) when CurrentUser.IsAdmin: navigation.Navigate(new AdminPanelPage()); break;

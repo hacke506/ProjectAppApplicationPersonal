@@ -110,12 +110,11 @@ namespace ProjectApp.Pages
                         Status = e.HireDate <= today ? "Приступил к работе" : "Ожидает выхода"
                     }).ToList();
 
-                    var departments = db.Departments.OrderBy(d => d.DepartmentName).Select(d => new DepartmentOption
+                    var departments = db.Departments.Where(d => db.Employees.Any(e => e.Applications.Vacancies.DepartmentID == d.DepartmentID)).OrderBy(d => d.DepartmentName).Select(d => new DepartmentOption
                     {
                         ID = d.DepartmentID,
                         Name = d.DepartmentName
                     }).ToList();
-                    TxtDepartments.Text = departments.Count.ToString();
                     departments.Insert(0, new DepartmentOption { Name = "Все отделы" });
 
                     int selected = ComboDepartment.SelectedValue is int id ? id : 0;
@@ -124,8 +123,6 @@ namespace ProjectApp.Pages
                     ComboDepartment.ItemsSource = departments;
                     ComboDepartment.SelectedValue = departments.Any(d => d.ID == selected) ? selected : 0;
 
-                    TxtTotalWorkers.Text = workers.Count.ToString();
-                    TxtActiveWorkers.Text = workers.Count(w => w.HireDate <= today).ToString();
                     ApplyWorkerFilter();
                 }
             }

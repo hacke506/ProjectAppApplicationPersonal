@@ -26,7 +26,7 @@
                 <RowDefinition Height="55"/>
                 <RowDefinition Height="45"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="55"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
 
@@ -48,6 +48,7 @@
 
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="110"/>
                 </Grid.ColumnDefinitions>
 
@@ -58,7 +59,10 @@
                      ToolTip="Введите название должности"
                      TextChanged="TxtSearch_TextChanged"/>
 
-                <Button Grid.Column="1"
+                <ComboBox Grid.Column="1" x:Name="DepartmentFilter" Width="155" Height="32"
+                          Margin="8,0,0,0" VerticalContentAlignment="Center" ToolTip="Отдел"
+                          SelectionChanged="FilterChanged"/>
+                <Button Grid.Column="2"
                     Content="Обновить"
                     Height="32"
                     Margin="10,0,0,0"
@@ -120,17 +124,24 @@
 
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="170"/>
+                        <ColumnDefinition Width="200"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock x:Name="TxtSelectedVacancy"
+                    <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto">
+                    <TextBlock x:Name="TxtSelectedVacancy" TextWrapping="Wrap"
                            Text="Выберите вакансию из списка"
                            Foreground="#666666"
                            VerticalAlignment="Center"/>
 
+                    </ScrollViewer>
                     <WrapPanel x:Name="StaffVacancyActions" Grid.Column="1" Visibility="Collapsed" HorizontalAlignment="Right">
                         <Button Content="Добавить" Padding="8,4" Margin="0,0,6,0" Click="AddVacancy_Click"/>
-                        <Button Content="Изменить" Padding="8,4" Click="EditVacancy_Click"/>
+                        <Button Padding="8,4" Click="EditVacancy_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Style="{StaticResource SmallIcon}" Source="/Icons/Actions/Edit.png"/>
+                                <TextBlock Text="Изменить"/>
+                            </StackPanel>
+                        </Button>
                     </WrapPanel>
                     <Button Grid.Column="1"
                         x:Name="BtnApply"

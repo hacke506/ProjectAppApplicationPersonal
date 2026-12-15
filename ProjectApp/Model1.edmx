@@ -20,6 +20,7 @@
           <Property Name="Phone" Type="nvarchar" MaxLength="20" />
           <Property Name="City" Type="nvarchar" MaxLength="100" />
           <Property Name="PostalCode" Type="nvarchar" MaxLength="12" />
+          <Property Name="Experience" Type="int" />
           <Property Name="SchedulingDeadlineUtc" Type="datetime2" Precision="0" />
         </EntityType>
         <EntityType Name="Candidates">
@@ -353,6 +354,7 @@
           <Property Name="Phone" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
           <Property Name="City" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="PostalCode" Type="String" MaxLength="12" FixedLength="false" Unicode="true" />
+          <Property Name="Experience" Type="Int32" />
           <Property Name="SchedulingDeadlineUtc" Type="DateTime" Precision="0" />
           <NavigationProperty Name="Candidates" Relationship="Self.FK__Applicati__Candi__7FEAFD3E" FromRole="Applications" ToRole="Candidates" />
           <NavigationProperty Name="Vacancies" Relationship="Self.FK__Applicati__Vacan__00DF2177" FromRole="Applications" ToRole="Vacancies" />
@@ -705,6 +707,7 @@
                 <ScalarProperty Name="Phone" ColumnName="Phone" />
                 <ScalarProperty Name="City" ColumnName="City" />
                 <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+                <ScalarProperty Name="Experience" ColumnName="Experience" />
                 <ScalarProperty Name="SchedulingDeadlineUtc" ColumnName="SchedulingDeadlineUtc" />
               </MappingFragment>
             </EntityTypeMapping>

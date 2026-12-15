@@ -8,198 +8,84 @@ namespace ProjectApp.Pages
 {
     public partial class HomePage : Page
     {
-        private string currentRole = "";
-
         public HomePage()
         {
             InitializeComponent();
-            Loaded += HomePage_Loaded;
+            Loaded += RefreshHome;
         }
 
-
-        private void HomePage_Loaded(object sender, RoutedEventArgs e)
+        private void RefreshHome(object sender, RoutedEventArgs e)
         {
-            if (CurrentUser.User == null)
-            {
-                NavigationService.Navigate(new AuthPage.LoginPage());
-                return;
-            }
-
-            LoadUserRole();
-        }
-
-
-        private void LoadUserRole()
-        {
+            TxtFeatures.Text = "";
+            TxtRole.Text = "";
             try
             {
                 using (var db = new DatabaseApplicationPersonalEntities())
                 {
-                    int userId = CurrentUser.User.UserID;
-
-                    var user = db.Users.FirstOrDefault(
-                        u => u.UserID == userId && u.IsActive);
-
-                    if (user == null)
+                    int userId = CurrentUser.User?.UserID ?? 0;
+                    var user = db.Users.SingleOrDefault(u => u.UserID == userId && u.IsActive);
+                    if (user == null || user.RoleID != CurrentUser.User?.RoleID)
                     {
                         CurrentUser.Clear();
-
-                        NavigationService.Navigate(
-                            new AuthPage.LoginPage());
-
+                        NavigationService?.Navigate(new AuthPage.LoginPage());
                         return;
                     }
 
-                    var role = db.Roles.FirstOrDefault(
-                        r => r.RoleID == user.RoleID);
-
-                    if (role == null)
+                    var firstName = db.Candidates.Where(c => c.UserID == userId).Select(c => c.FirstName).FirstOrDefault();
+                    Welcome.Text = "Добро пожаловать, " + (string.IsNullOrWhiteSpace(firstName) ? user.Login : firstName.Trim()) + "!";
+                    TxtRole.Text = db.Roles.Where(r => r.RoleID == user.RoleID)
+                        .Select(r => r.RoleName).Single();
+                    db.Database.ExecuteSqlCommand("EXEC dbo.ExpireUnscheduledApplications");
+                    if (CurrentUser.IsAdmin)
                     {
-                        MessageBox.Show("Роль пользователя не найдена.");
-                        return;
+                        SummaryTitle.Text = "Сводка по компании";
+                        TxtFeatures.Text = $"Пользователей: {db.Users.Count()}\n" +
+                            $"Открытых вакансий: {db.Vacancies.Count(v => v.Status == "Открыта")}\n" +
+                            $"Сотрудников: {db.Employees.Count()}";
                     }
-
-                    currentRole = role.RoleName;
-
-                    ConfigureWelcome(user.Login);
+                    else if (CurrentUser.IsManager)
+                    {
+                        SummaryTitle.Text = "План работы";
+                        var now = DateTime.UtcNow;
+                        var meetings = db.InterviewSlots.Where(s => s.Interviews.SelectedSlotID == s.SlotID &&
+                            s.Interviews.InterviewerID == userId && s.Interviews.Applications.Status == "Собеседование" &&
+                            s.StartsAtUtc >= now).OrderBy(s => s.StartsAtUtc).Take(3)
+                            .Select(s => new { s.StartsAtUtc, s.Interviews.Applications.Vacancies.Position,
+                                s.Interviews.ApplicationID }).ToList();
+                        TxtFeatures.Text = $"Новых заявок: {db.Applications.Count(a => a.Status == "На рассмотрении")}\n" +
+                            $"Ответов на проверке: {db.Applications.Count(a => a.Status == "Ответы отправлены")}\n\n" +
+                            (meetings.Count == 0 ? "У вас пока нет назначенных собеседований." :
+                            "Ваши ближайшие собеседования\n" + string.Join("\n", meetings.Select(m =>
+                                $"{LocalTime(m.StartsAtUtc)}  ·  {m.Position}  ·  №{m.ApplicationID}")));
+                    }
+                    else if (CurrentUser.IsCandidate)
+                    {
+                        SummaryTitle.Text = "Моя заявка";
+                        var last = db.Applications.Where(a => a.Candidates.UserID == userId)
+                            .OrderByDescending(a => a.ApplicationDate).ThenByDescending(a => a.ApplicationID)
+                            .Select(a => new { a.Vacancies.Position, a.Status, a.SchedulingDeadlineUtc }).FirstOrDefault();
+                        TxtFeatures.Text = last == null ? "Выберите должность в разделе «Вакансии»." :
+                            $"{last.Position}  ·  {last.Status}";
+                        if (last?.SchedulingDeadlineUtc != null && last.Status == "Ожидает записи")
+                            TxtFeatures.Text += "\nВыберите время в разделе «Заявки» до " + LocalTime(last.SchedulingDeadlineUtc.Value);
+                        var profile = db.Candidates.FirstOrDefault(c => c.UserID == userId);
+                        if (profile == null || new[] { profile.FirstName, profile.Phone, profile.City, profile.PostalCode }
+                            .Any(string.IsNullOrWhiteSpace))
+                            TxtFeatures.Text += "\n\nЗаполните имя, телефон, город и индекс в профиле. Они подставятся в новую заявку.";
+                    }
+                    UpdatedAt.Text = "Обновлено в " + DateTime.Now.ToString("HH:mm:ss");
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Ошибка загрузки пользователя: " + ex.Message,
-                    "Ошибка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UpdatedAt.Text = "Ошибка обновления";
+                TxtFeatures.Text = "Не удалось получить данные. " + ex.GetBaseException().Message;
             }
         }
 
-
-
-
-        private void ConfigureWelcome(string login)
+        private static string LocalTime(DateTime utc)
         {
-            TxtWelcome.Text = "Добро пожаловать, " + login + "!";
-            TxtRole.Text = currentRole;
-
-            if (currentRole == "Администратор")
-            {
-                TxtFeatures.Text =
-                    "• Управление пользователями\n" +
-                    "• Контроль вакансий и заявок\n" +
-                    "• Управление сотрудниками и отделами\n" +
-                    "• Контроль работы системы";
-            }
-            else if (currentRole == "HR-менеджер")
-            {
-                TxtFeatures.Text =
-                    "• Управление вакансиями\n" +
-                    "• Рассмотрение заявок\n" +
-                    "• Планирование собеседований\n" +
-                    "• Работа с кандидатами";
-            }
-            else if (currentRole == "Пользователь")
-            {
-                TxtFeatures.Text =
-                    "• Просмотр открытых вакансий\n" +
-                    "• Подача заявок на работу\n" +
-                    "• Отслеживание своих заявок\n" +
-                    "• Просмотр собеседований";
-            }
-            else
-            {
-                TxtFeatures.Text = "Добро пожаловать в ThunderRobot!";
-            }
-        }
-
-
-        private bool HasRole(params string[] roles)
-        {
-            return CurrentUser.User != null &&
-                   roles.Contains(currentRole);
-        }
-
-
-        private void HomeButton_Click(object sender, RoutedEventArgs e)
-        {
-            LoadUserRole();
-        }
-
-        private void VacanciesButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (HasRole("Пользователь", "HR-менеджер", "Администратор"))
-                NavigationService.Navigate(new VacationPage());
-        }
-
-        private void CandidatesButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (HasRole("HR-менеджер", "Администратор"))
-                NavigationService.Navigate(new CandidatePage());
-        }
-
-        private void ApplicationsButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (HasRole("Пользователь", "HR-менеджер", "Администратор"))
-                NavigationService.Navigate(new ApplicationPage());
-        }
-
-        private void InterviewsButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (HasRole("Пользователь", "HR-менеджер", "Администратор"))
-                NavigationService.Navigate(new InterviewsPage());
-        }
-
-        private void EmployeesButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (HasRole("HR-менеджер", "Администратор"))
-                NavigationService.Navigate(new WorkerPage());
-        }
-
-        private void DepartmentsButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (HasRole("HR-менеджер", "Администратор"))
-                NavigationService.Navigate(new OtgelPage());
-        }
-
-        private void AboutCompanyButton_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService.Navigate(new AbouthCompanyPage());
-        }
-
-        private void AdminButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (HasRole("Администратор"))
-                NavigationService.Navigate(new AdminPanelPage());
-        }
-
-        private void ManagerButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (HasRole("HR-менеджер"))
-                NavigationService.Navigate(new ManagerPanelPage());
-        }
-
-        private void ProfileButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (CurrentUser.User != null)
-                NavigationService.Navigate(new ProfilePage());
-        }
-
-
-        private void ExitButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (MessageBox.Show(
-                "Вы действительно хотите выйти?",
-                "Подтверждение",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question) == MessageBoxResult.Yes)
-            {
-                CurrentUser.Clear();
-
-                NavigationService.Navigate(new AuthPage.LoginPage());
-
-                while (NavigationService.CanGoBack)
-                    NavigationService.RemoveBackEntry();
-            }
+            return DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime().ToString("dd.MM.yyyy HH:mm");
         }
     }
 }

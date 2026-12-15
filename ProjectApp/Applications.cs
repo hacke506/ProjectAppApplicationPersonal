@@ -32,6 +32,7 @@ namespace ProjectApp
         public string Phone { get; set; }
         public string City { get; set; }
         public string PostalCode { get; set; }
+        public int? Experience { get; set; }
         public Nullable<System.DateTime> SchedulingDeadlineUtc { get; set; }
     
         public virtual Candidates Candidates { get; set; }

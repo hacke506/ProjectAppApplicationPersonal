@@ -1,12 +1,12 @@
 <UserControl x:Class="ProjectApp.Pages.SectionNavigation"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Width="190" Background="#F1F3F5" Loaded="Navigation_Loaded">
+             Width="190" Background="{StaticResource Cloud}" Loaded="Navigation_Loaded">
     <UserControl.Resources>
         <Style x:Key="SectionButton" TargetType="Button">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="33"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#252525"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
@@ -20,21 +20,77 @@
         <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top">
             <StackPanel Width="170">
                 <TextBlock Text="ThunderRobot" FontSize="22" FontWeight="Bold"
-                           HorizontalAlignment="Center" Foreground="#222222" Margin="0,5,0,0"/>
+                           HorizontalAlignment="Center" Foreground="{StaticResource Ink}" Margin="0,5,0,0"/>
                 <TextBlock Text="Company" FontSize="12" Foreground="#777777"
                                HorizontalAlignment="Center" Margin="0,3,0,12"/>
                 <StackPanel x:Name="Sections">
-                    <Button Content="Главная" Tag="HomePage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
-                    <Button Content="Вакансии" Tag="VacationPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
-                    <Button x:Name="CandidatesLink" Content="Кандидаты" Tag="CandidatePage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
-                    <Button Content="Заявки" Tag="ApplicationPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
-                    <Button Content="Собеседования" Tag="InterviewsPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
-                    <Button x:Name="EmployeesLink" Content="Сотрудники" Tag="WorkerPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
-                    <Button x:Name="DepartmentsLink" Content="Отделы" Tag="OtgelPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Button Tag="HomePage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Home.png"/>
+                            <TextBlock Text="Главная"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Tag="VacationPage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Vacancies.png"/>
+                            <TextBlock Text="Вакансии"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="CandidatesLink" Tag="CandidatePage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Candidates.png"/>
+                            <TextBlock Text="Кандидаты"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Tag="ApplicationPage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Applications.png"/>
+                            <TextBlock Text="Заявки"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Tag="InterviewsPage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Interviews.png"/>
+                            <TextBlock Text="Собеседования"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="EmployeesLink" Tag="WorkerPage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Employees.png"/>
+                            <TextBlock Text="Сотрудники"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="DepartmentsLink" Tag="OtgelPage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Departments.png"/>
+                            <TextBlock Text="Отделы"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Tag="AbouthCompanyPage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Company.png"/>
+                            <TextBlock Text="О компании"/>
+                        </StackPanel>
+                    </Button>
                     <Separator Margin="5,8"/>
-                    <Button Content="Профиль" Tag="ProfilePage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
-                    <Button x:Name="ManagerLink" Content="Менеджер-панель" Tag="ManagerPanelPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
-                    <Button x:Name="AdminLink" Content="Админ-панель" Tag="AdminPanelPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Button Tag="ProfilePage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Profile.png"/>
+                            <TextBlock Text="Профиль"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="ManagerLink" Tag="ManagerPanelPage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Manager.png"/>
+                            <TextBlock Text="Менеджер-панель"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="AdminLink" Tag="AdminPanelPage" Style="{StaticResource SectionButton}" Click="Section_Click" HorizontalContentAlignment="Left" Padding="10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Style="{StaticResource SmallIcon}" Source="/Icons/Navigation/Admin.png"/>
+                            <TextBlock Text="Админ-панель"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </StackPanel>
         </Viewbox>

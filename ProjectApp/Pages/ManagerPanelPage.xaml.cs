@@ -84,7 +84,7 @@ namespace ProjectApp.Pages
         private void StatisticButton_Click(object sender, RoutedEventArgs e)
         {
             if (CurrentUser.IsManager)
-                SectionNavigation.ShowCard(this, new Carts.StatisticHRPage(), "Заявки по должностям");
+                SectionNavigation.ShowCard(this, new Carts.StatisticAdminPage(), "Статистика");
         }
     }
 }

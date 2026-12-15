@@ -25,7 +25,7 @@ namespace ProjectApp.Pages
             Loaded += ProfilePage_Loaded;
         }
 
-        private void ProfilePage_Loaded(object sender, RoutedEventArgs e)
+        private void ProfilePage_Loaded(object sender, RoutedEventArgs args)
         {
             var session = CurrentUser.User;
             if (session == null)
@@ -34,8 +34,7 @@ namespace ProjectApp.Pages
                 return;
             }
 
-            if (loadedUserId == session.UserID)
-                return;
+            loadedUserId = 0;
 
             try
             {
@@ -44,9 +43,14 @@ namespace ProjectApp.Pages
                     var user = db.Users.Single(u => u.UserID == session.UserID);
                     var profile = db.Candidates.FirstOrDefault(c => c.UserID == user.UserID);
 
+                    var job = db.Employees.Where(e => e.Applications.Candidates.UserID == user.UserID)
+                        .OrderByDescending(e => e.HireDate)
+                        .Select(e => new { e.Applications.Vacancies.Position, e.Applications.Vacancies.Departments.DepartmentName, e.HireDate })
+                        .FirstOrDefault();
+                    Employment.Text = job == null ? "" : $"{job.Position}\n{job.DepartmentName}\nДата выхода: {job.HireDate:dd.MM.yyyy}";
                     TxtLogin.Text = user.Login;
                     TxtEmail.Text = user.Email;
-                    TxtRole.Text = user.Roles?.RoleName ?? "Роль не определена";
+                    TxtRole.Text = job != null && CurrentUser.IsCandidate ? "Сотрудник" : user.Roles?.RoleName ?? "Роль не определена";
                     TxtStatus.Text = user.IsActive ? "Активен" : "Неактивен";
                     TxtFirstName.Text = profile?.FirstName ?? "";
                     TxtLastName.Text = profile?.LastName ?? "";
@@ -54,7 +58,6 @@ namespace ProjectApp.Pages
                     TxtPhone.Text = profile?.Phone ?? "";
                     TxtCity.Text = profile?.City ?? "";
                     TxtPostalCode.Text = profile?.PostalCode ?? "";
-                    TxtExperience.Text = profile?.Experience?.ToString() ?? "";
 
                     selectedPhoto = null;
                     var photo = string.IsNullOrWhiteSpace(profile?.Photo) ? user.Photo : profile.Photo;
@@ -111,19 +114,6 @@ namespace ProjectApp.Pages
                 return;
             }
 
-            int? experience = null;
-            if (!string.IsNullOrWhiteSpace(TxtExperience.Text))
-            {
-                int years;
-                if (!int.TryParse(TxtExperience.Text, out years) || years < 0)
-                {
-                    ProfileMessage.Text = "Опыт укажите целым неотрицательным числом.";
-                    return;
-                }
-
-                experience = years;
-            }
-
             string newPhotoFile = null;
             bool saved = false;
             try
@@ -151,7 +141,6 @@ namespace ProjectApp.Pages
                     profile.Phone = Optional(TxtPhone.Text);
                     profile.City = Optional(TxtCity.Text);
                     profile.PostalCode = Optional(TxtPostalCode.Text);
-                    profile.Experience = experience;
 
                     if (selectedPhoto != null)
                     {

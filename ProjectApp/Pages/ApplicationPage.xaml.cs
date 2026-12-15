@@ -18,7 +18,6 @@ namespace ProjectApp.Pages
 {
     public partial class ApplicationPage : Page
     {
-        private int? currentCandidateID = null;
 
         public ApplicationPage()
         {
@@ -47,11 +46,9 @@ namespace ProjectApp.Pages
 
             try
             {
-                GetCurrentUserCandidateID();
-
                 LoadVacancies();
 
-                LoadUserApplications();
+                RefreshApplications();
                 if (initialVacancyId.HasValue)
                 {
                     var vacancyId = initialVacancyId.Value;
@@ -65,67 +62,23 @@ namespace ProjectApp.Pages
             }
         }
 
-        private void GetCurrentUserCandidateID()
-        {
-            try
-            {
-                using (var db = new DatabaseApplicationPersonalEntities())
-                {
-                    var candidate = db.Candidates.FirstOrDefault(
-                        c => c.UserID == Helpers.CurrentUser.User.UserID);
-
-                    if (candidate != null)
-                    {
-                        currentCandidateID = candidate.CandidateID;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine("Пользователь не явля ется кандидатом: " + ex.Message);
-            }
-        }
-
         private void LoadVacancies()
         {
             try
             {
                 var vacancies = ApplicationHelper.GetAvailableVacancies();
+                var previous = ComboVacancies.SelectedItem as VacancyViewModel;
                 ComboVacancies.ItemsSource = vacancies;
 
                 if (vacancies.Count > 0)
                 {
-                    ComboVacancies.SelectedIndex = 0;
+                    ComboVacancies.SelectedItem = vacancies.FirstOrDefault(v => v.VacancyID == previous?.VacancyID)
+                        ?? vacancies[0];
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Ошибка при загрузке вакансий: " + ex.Message);
-            }
-        }
-
-        private void LoadUserApplications()
-        {
-            try
-            {
-                if (currentCandidateID.HasValue)
-                {
-                    var allApplications = ApplicationHelper.GetAllApplications();
-
-                    var userApplications = allApplications
-                        .Where(a => a.CandidateID == currentCandidateID.Value)
-                        .ToList();
-
-                    ApplicationsDataGrid.ItemsSource = userApplications;
-                }
-                else
-                {
-                    ApplicationsDataGrid.ItemsSource = new List<ApplicationViewModel>();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Ошибка при загрузке заявок: " + ex.Message);
             }
         }
 
@@ -140,10 +93,30 @@ namespace ProjectApp.Pages
             if (!CurrentUser.IsCandidate)
                 return;
 
-            var page = new Carts.JobApplicationPage(vacancyId);
+            ShowApplicationForm(new Carts.JobApplicationPage(vacancyId), "Заявка на работу");
+        }
+
+        private void ViewApplication_Click(object sender, RoutedEventArgs e)
+        {
+            if (!CurrentUser.IsCandidate)
+                return;
+
+            var application = ApplicationsDataGrid.SelectedItem as ApplicationViewModel;
+            if (application == null)
+            {
+                MessageBox.Show("Выберите заявку в таблице.");
+                return;
+            }
+
+            ShowApplicationForm(new Carts.JobApplicationPage(readOnlyApplicationId: application.ApplicationID),
+                "Просмотр заявки");
+        }
+
+        private void ShowApplicationForm(Carts.JobApplicationPage page, string title)
+        {
             var dialog = new Window
             {
-                Title = "Заявка на работу",
+                Title = title,
                 Owner = Window.GetWindow(this),
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Width = 550,
@@ -198,19 +171,17 @@ namespace ProjectApp.Pages
 
         private void RefreshStaffApplications_Click(object sender, RoutedEventArgs e)
         {
+            if (CurrentUser.IsCandidate)
+                LoadVacancies();
             RefreshApplications();
         }
 
         public void RefreshApplications()
         {
-            if (CurrentUser.IsAdmin || CurrentUser.IsManager)
-            {
-                ApplicationsDataGrid.ItemsSource = ApplicationHelper.GetAllApplications();
-                return;
-            }
-
-            GetCurrentUserCandidateID();
-            LoadUserApplications();
+            var selected = ApplicationsDataGrid.SelectedItem as ApplicationViewModel;
+            var applications = ApplicationHelper.GetAllApplications();
+            ApplicationsDataGrid.ItemsSource = applications;
+            ApplicationsDataGrid.SelectedItem = applications.FirstOrDefault(a => a.ApplicationID == selected?.ApplicationID);
         }
 
 

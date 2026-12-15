@@ -121,6 +121,7 @@ namespace ProjectApp.Pages
                          {
                              VacancyID = v.VacancyID,
                              Position = v.Position,
+                             Requirements = v.Requirements,
                              DepartmentName = d.DepartmentName,
                              Salary = v.Salary,
                              OpenDate = v.OpenDate,
@@ -128,12 +129,15 @@ namespace ProjectApp.Pages
                          }).ToList();
                 }
 
-                VacanciesDataGrid.ItemsSource = vacancies;
+                var previous = DepartmentFilter.SelectedItem as string;
+                var names = vacancies.Select(v => v.DepartmentName).Distinct().OrderBy(n => n).ToList();
+                names.Insert(0, "Все отделы");
+                DepartmentFilter.ItemsSource = names;
+                DepartmentFilter.SelectedIndex = Math.Max(0, names.IndexOf(previous));
 
                 selectedVacancyId = 0;
 
-                TxtSelectedVacancy.Text =
-                    "Выберите вакансию из списка";
+                ApplyFilter();
 
                 BtnApply.IsEnabled = false;
             }
@@ -151,9 +155,22 @@ namespace ProjectApp.Pages
         private void TxtSearch_TextChanged(
             object sender, TextChangedEventArgs e)
         {
+            ApplyFilter();
+        }
+
+        private void FilterChanged(object sender, SelectionChangedEventArgs e)
+        {
+            ApplyFilter();
+        }
+
+        private void ApplyFilter()
+        {
+            if (VacanciesDataGrid == null || DepartmentFilter == null)
+                return;
             string search = TxtSearch.Text.Trim();
 
             var result = vacancies.Where(v =>
+                (DepartmentFilter.SelectedIndex <= 0 || v.DepartmentName == (string)DepartmentFilter.SelectedItem) &&
                 !string.IsNullOrEmpty(v.Position) &&
                 v.Position.IndexOf(
                     search,
@@ -161,6 +178,7 @@ namespace ProjectApp.Pages
             ).ToList();
 
             VacanciesDataGrid.ItemsSource = result;
+            TxtSelectedVacancy.Text = result.Count == 0 ? "Вакансии не найдены." : "Выберите вакансию из списка";
         }
 
 
@@ -189,7 +207,7 @@ namespace ProjectApp.Pages
             selectedVacancyId = selected.VacancyID;
 
             TxtSelectedVacancy.Text =
-                "Выбрана вакансия: " + selected.Position;
+                selected.Position + "\nТребования: " + (selected.Requirements ?? "не указаны");
 
             BtnApply.IsEnabled = isCandidate;
         }
@@ -351,6 +369,7 @@ namespace ProjectApp.Pages
 
         private class VacancyView
         {
+            public string Requirements { get; set; }
             public int VacancyID { get; set; }
 
             public string Position { get; set; }

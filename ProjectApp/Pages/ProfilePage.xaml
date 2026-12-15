@@ -49,21 +49,24 @@
                         <TextBox x:Name="TxtCity" MaxLength="100"/>
                         <TextBlock Text="Почтовый индекс"/>
                         <TextBox x:Name="TxtPostalCode" MaxLength="12"/>
-                        <TextBlock Text="Опыт (лет)"/>
-                        <TextBox x:Name="TxtExperience" MaxLength="10"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1">
                         <Border Height="145" Background="#F1F3F5" CornerRadius="4" ClipToBounds="True">
                             <Image x:Name="ProfileImage" Stretch="Uniform"/>
                         </Border>
-                        <Button Content="Загрузить фото" Height="32" Margin="0,8,0,14"
-                                Click="SelectPhoto_Click"/>
+                        <Button Height="32" Margin="0,8,0,14" Click="SelectPhoto_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Style="{StaticResource SmallIcon}" Source="/Icons/Actions/Photo.png"/>
+                                <TextBlock Text="Загрузить фото"/>
+                            </StackPanel>
+                        </Button>
                         <TextBlock Text="Логин"/>
-                        <TextBox x:Name="TxtLogin" IsReadOnly="True" d:Text="ivanov"/>
+                        <TextBlock x:Name="TxtLogin" FontWeight="SemiBold" Margin="0,4,0,11" TextWrapping="Wrap" d:Text="ivanov"/>
                         <TextBlock Text="Роль"/>
                         <TextBlock x:Name="TxtRole" Margin="0,4,0,11" FontWeight="SemiBold"
                                    TextWrapping="Wrap" d:Text="Пользователь"/>
+                        <TextBlock x:Name="Employment" TextWrapping="Wrap" Foreground="{StaticResource Accent}" Margin="0,0,0,10"/>
                         <TextBlock Text="Статус"/>
                         <TextBlock x:Name="TxtStatus" Margin="0,4,0,11" d:Text="Активен"/>
                     </StackPanel>
@@ -72,9 +75,14 @@
 
             <StackPanel Grid.Row="2" Margin="0,10,0,0">
                 <TextBlock x:Name="ProfileMessage" TextWrapping="Wrap" MaxHeight="44"/>
-                <Button Content="Сохранить" Width="120" Height="32" HorizontalAlignment="Left"
+                <Button Width="120" Height="32" HorizontalAlignment="Left"
                         Margin="0,5,0,0" Background="#D4E5F7" Foreground="#1683CE"
-                        Click="SaveButton_Click"/>
+                        Click="SaveButton_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Style="{StaticResource SmallIcon}" Source="/Icons/Actions/Save.png"/>
+                        <TextBlock Text="Сохранить"/>
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </Grid>
     </Grid>

@@ -49,7 +49,8 @@ namespace ProjectApp.Pages.Carts
                                         LastName = c.LastName,
                                         Phone = c.Phone,
                                         Email = c.Users != null ? c.Users.Email : "",
-                                        Experience = c.Experience
+                                        Experience = c.Applications.OrderByDescending(a => a.ApplicationDate)
+                                            .ThenByDescending(a => a.ApplicationID).Select(a => a.Experience).FirstOrDefault()
                                     }).ToList();
                 }
 

@@ -25,7 +25,7 @@
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="65"/>
-                <RowDefinition Height="110"/>
+                <RowDefinition Height="0"/>
                 <RowDefinition Height="55"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
@@ -47,76 +47,7 @@
             </StackPanel>
 
 
-            <UniformGrid Grid.Row="1"
-                         Columns="3">
 
-                <Border Background="#F1F3F5"
-                        BorderBrush="#E1E5E9"
-                        BorderThickness="1"
-                        Margin="4"
-                        Padding="14">
-
-                    <StackPanel>
-
-                        <TextBlock Text="Всего сотрудников"
-                                   Foreground="#555555"/>
-
-                        <TextBlock x:Name="TxtTotalWorkers"
-                                   Text="0"
-                                   FontSize="27"
-                                   FontWeight="Bold"
-                                   Foreground="#1683CE"
-                                   Margin="0,5,0,0"/>
-
-                    </StackPanel>
-
-                </Border>
-
-                <Border Background="#F1F3F5"
-                        BorderBrush="#E1E5E9"
-                        BorderThickness="1"
-                        Margin="4"
-                        Padding="14">
-
-                    <StackPanel>
-
-                        <TextBlock Text="Приступили к работе"
-                                   Foreground="#555555"/>
-
-                        <TextBlock x:Name="TxtActiveWorkers"
-                                   Text="0"
-                                   FontSize="27"
-                                   FontWeight="Bold"
-                                   Foreground="#299B62"
-                                   Margin="0,5,0,0"/>
-
-                    </StackPanel>
-
-                </Border>
-
-                <Border Background="#F1F3F5"
-                        BorderBrush="#E1E5E9"
-                        BorderThickness="1"
-                        Margin="4"
-                        Padding="14">
-
-                    <StackPanel>
-
-                        <TextBlock Text="Отделы"
-                                   Foreground="#555555"/>
-
-                        <TextBlock x:Name="TxtDepartments"
-                                   Text="0"
-                                   FontSize="27"
-                                   FontWeight="Bold"
-                                   Foreground="#D99B32"
-                                   Margin="0,5,0,0"/>
-
-                    </StackPanel>
-
-                </Border>
-
-            </UniformGrid>
 
 
             <Grid Grid.Row="2">
