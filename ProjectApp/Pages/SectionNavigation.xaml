@@ -4,7 +4,7 @@
              Width="190" Background="#F1F3F5" Loaded="Navigation_Loaded">
     <UserControl.Resources>
         <Style x:Key="SectionButton" TargetType="Button">
-            <Setter Property="Height" Value="34"/>
+            <Setter Property="Height" Value="30"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#252525"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -12,14 +12,17 @@
         </Style>
     </UserControl.Resources>
     <DockPanel Margin="10">
-        <Button DockPanel.Dock="Bottom" Content="Выйти" Height="30" Margin="0,10,0,0"
-                Click="Logout_Click"/>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel>
+        <UniformGrid DockPanel.Dock="Bottom" Rows="1" Margin="0,8,0,0">
+            <Button x:Name="BackLink" Content="Назад" Height="30" Margin="0,0,4,0"
+                    Visibility="Collapsed" Click="Back_Click"/>
+            <Button Content="Выйти" Height="30" Click="Logout_Click"/>
+        </UniformGrid>
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top">
+            <StackPanel Width="170">
                 <TextBlock Text="ThunderRobot" FontSize="22" FontWeight="Bold"
                            HorizontalAlignment="Center" Foreground="#222222" Margin="0,5,0,0"/>
                 <TextBlock Text="Company" FontSize="12" Foreground="#777777"
-                           HorizontalAlignment="Center" Margin="0,3,0,20"/>
+                               HorizontalAlignment="Center" Margin="0,3,0,12"/>
                 <StackPanel x:Name="Sections">
                     <Button Content="Главная" Tag="HomePage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
                     <Button Content="Вакансии" Tag="VacationPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
@@ -34,6 +37,6 @@
                     <Button x:Name="AdminLink" Content="Админ-панель" Tag="AdminPanelPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
                 </StackPanel>
             </StackPanel>
-        </ScrollViewer>
+        </Viewbox>
     </DockPanel>
 </UserControl>

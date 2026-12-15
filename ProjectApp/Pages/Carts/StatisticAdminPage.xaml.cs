@@ -8,9 +8,6 @@ using System.Windows.Shapes;
 
 namespace ProjectApp.Pages.Carts
 {
-    /// <summary>
-    /// Логика взаимодействия для StatisticAdminPage.xaml
-    /// </summary>
     public partial class StatisticAdminPage : Page
     {
         public StatisticAdminPage()
@@ -27,9 +24,12 @@ namespace ProjectApp.Pages.Carts
 
         private void InitializeComboBox()
         {
+            if (StatisticTypeCombo.Items.Count > 0)
+                return;
+
             StatisticTypeCombo.Items.Add("По статусам заявок");
             StatisticTypeCombo.Items.Add("По статусам интервью");
-            StatisticTypeCombo.Items.Add("По заявкам (всего)");
+            StatisticTypeCombo.Items.Add("По вакансиям");
             StatisticTypeCombo.SelectedIndex = 0;
             StatisticTypeCombo.SelectionChanged += StatisticTypeCombo_SelectionChanged;
         }
@@ -52,7 +52,6 @@ namespace ProjectApp.Pages.Carts
 
                     if (selectedIndex == 0)
                     {
-                        // Статистика по статусам заявок
                         var applications = db.Applications.ToList();
                         var statusGroups = new Dictionary<string, int>();
 
@@ -76,7 +75,6 @@ namespace ProjectApp.Pages.Carts
                     }
                     else if (selectedIndex == 1)
                     {
-                        // Статистика по статусам интервью
                         var interviews = db.Interviews.ToList();
                         var statusGroups = new Dictionary<string, int>();
 
@@ -100,21 +98,15 @@ namespace ProjectApp.Pages.Carts
                     }
                     else if (selectedIndex == 2)
                     {
-                        // Общее количество заявок по датам
-                        var applications = db.Applications.ToList();
-                        int totalApplications = applications.Count;
-                        statisticsData.Add(new StatisticItem { Name = "Всего заявок", Count = totalApplications });
-                        statisticsData.Add(new StatisticItem { Name = "Уникальных кандидатов", Count = applications.Select(a => a.CandidateID).Distinct().Count() });
-                        statisticsData.Add(new StatisticItem { Name = "Вакансий", Count = db.Vacancies.Count() });
+                        statisticsData = db.Vacancies.GroupBy(v => v.Status)
+                            .Select(g => new StatisticItem { Name = g.Key, Count = g.Count() })
+                            .ToList();
                     }
 
-                    // Обновляем диаграмму
                     DrawPieChart(statisticsData);
 
-                    // Обновляем список информации
                     StatisticsList.ItemsSource = statisticsData;
 
-                    // Обновляем общий счётчик
                     TotalCount.Text = statisticsData.Sum(x => x.Count).ToString();
                 }
             }
@@ -139,12 +131,12 @@ namespace ProjectApp.Pages.Carts
 
             Color[] colors = new[]
             {
-                Color.FromRgb(46, 147, 185),   // Синий
-                Color.FromRgb(248, 151, 55),   // Оранжевый
-                Color.FromRgb(39, 174, 96),    // Зелёный
-                Color.FromRgb(231, 64, 65),    // Красный
-                Color.FromRgb(149, 91, 212),   // Фиолетовый
-                Color.FromRgb(243, 156, 18)    // Жёлтый
+                Color.FromRgb(46, 147, 185),
+                Color.FromRgb(248, 151, 55),
+                Color.FromRgb(39, 174, 96),
+                Color.FromRgb(231, 64, 65),
+                Color.FromRgb(149, 91, 212),
+                Color.FromRgb(243, 156, 18)
             };
 
             double centerX = ChartCanvas.Width / 2 - 50;
@@ -159,7 +151,6 @@ namespace ProjectApp.Pages.Carts
                 double percentage = (double)item.Count / data.Sum(x => x.Count);
                 double angle = percentage * 360;
 
-                // Рисуем сегмент круга
                 Path pie = new Path
                 {
                     Fill = new SolidColorBrush(colors[colorIndex % colors.Length]),
@@ -167,7 +158,6 @@ namespace ProjectApp.Pages.Carts
                     StrokeThickness = 2
                 };
 
-                // Создаём геометрию сегмента
                 PathGeometry geo = new PathGeometry();
                 PathFigure fig = new PathFigure();
 
@@ -185,7 +175,6 @@ namespace ProjectApp.Pages.Carts
                 };
                 fig.Segments.Add(arc);
 
-                // Линия к центру для замыкания
                 LineSegment line = new LineSegment { Point = new Point(centerX, centerY) };
                 fig.Segments.Add(line);
                 fig.IsClosed = true;
@@ -198,7 +187,6 @@ namespace ProjectApp.Pages.Carts
                 Canvas.SetZIndex(pie, 1);
                 ChartCanvas.Children.Add(pie);
 
-                // Добавляем текст с процентом
                 TextBlock textBlock = new TextBlock
                 {
                     Text = Math.Round(percentage * 100, 1) + "%",
@@ -207,7 +195,6 @@ namespace ProjectApp.Pages.Carts
                     FontWeight = FontWeights.Bold
                 };
 
-                // Позиционируем текст в середине сегмента
                 double textAngle = currentAngle + angle / 2;
                 double textRadius = radius * 0.6;
                 Point textPoint = GetPointOnCircle(centerX, centerY, textRadius, textAngle);
@@ -241,9 +228,6 @@ namespace ProjectApp.Pages.Carts
         }
     }
 
-    /// <summary>
-    /// Класс для хранения данных статистики
-    /// </summary>
     public class StatisticItem
     {
         public string Name { get; set; }

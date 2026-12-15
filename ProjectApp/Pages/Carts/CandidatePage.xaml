@@ -15,7 +15,6 @@
             <RowDefinition Height="50"/>
         </Grid.RowDefinitions>
 
-        <!-- Заголовок и поиск -->
         <Grid Margin="20,10,20,10" Background="White">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -31,7 +30,6 @@
                      Height="32" ToolTip="Поиск по имени или фамилии" TextChanged="TxtSearch_TextChanged"/>
         </Grid>
 
-        <!-- Таблица кандидатов -->
         <DataGrid Grid.Row="1" x:Name="CandidatesDataGrid" Margin="20,10,20,10"
                   AutoGenerateColumns="False" IsReadOnly="False" CanUserAddRows="False"
                   RowHeight="40" Background="White" BorderBrush="#E1E5E9">
@@ -43,7 +41,6 @@
                 <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="*"/>
                 <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="130"/>
 
-                <!-- Колонка с кнопками -->
                 <DataGridTemplateColumn Header="Действия" Width="130">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -61,8 +58,7 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <!-- Кнопки управления -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="20">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="20,0">
             <Button Content="Добавить" Width="100" Height="30" Margin="0,0,10,0"
                     Background="#1683CE" Foreground="White" BorderThickness="0"
                     Click="AddButton_Click"/>

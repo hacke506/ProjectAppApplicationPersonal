@@ -3,182 +3,79 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      xmlns:local="clr-namespace:ProjectApp.Pages"
-      mc:Ignorable="d"
-      d:DesignHeight="450"
-      d:DesignWidth="800"
-      Title="ProfilePage"
-      Background="White">
-
+      xmlns:navigation="clr-namespace:ProjectApp.Pages"
+      mc:Ignorable="d" d:DesignHeight="550" d:DesignWidth="900"
+      Title="Профиль" Background="White">
+    <Page.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="Margin" Value="0,4,0,11"/>
+        </Style>
+    </Page.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="190"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
+        <navigation:SectionNavigation Grid.Column="0"/>
 
-        <Grid Grid.Column="0"
-             Background="#F1F3F5">
-
+        <Grid Grid.Column="1" Margin="20,16">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="50"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
+            <TextBlock Text="Мой профиль" FontSize="25" FontWeight="Bold" Margin="0,0,0,14"/>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Grid Margin="0,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="150"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,18,0">
+                        <TextBlock Text="Имя"/>
+                        <TextBox x:Name="TxtFirstName" MaxLength="50" d:Text=""/>
+                        <TextBlock Text="Фамилия"/>
+                        <TextBox x:Name="TxtLastName" MaxLength="50" d:Text=""/>
+                        <TextBlock Text="Отчество"/>
+                        <TextBox x:Name="TxtMiddleName" MaxLength="50" d:Text=""/>
+                        <TextBlock Text="Электронная почта"/>
+                        <TextBox x:Name="TxtEmail" MaxLength="100" d:Text=""/>
+                        <TextBlock Text="Телефон"/>
+                        <TextBox x:Name="TxtPhone" MaxLength="20"/>
+                        <TextBlock Text="Город"/>
+                        <TextBox x:Name="TxtCity" MaxLength="100"/>
+                        <TextBlock Text="Почтовый индекс"/>
+                        <TextBox x:Name="TxtPostalCode" MaxLength="12"/>
+                        <TextBlock Text="Опыт (лет)"/>
+                        <TextBox x:Name="TxtExperience" MaxLength="10"/>
+                    </StackPanel>
 
-                <StackPanel Margin="10">
-
-                    <TextBlock Text="ThunderRobot"
-                              FontSize="22"
-                              FontWeight="Bold"
-                              HorizontalAlignment="Center"
-                              Foreground="#252525"/>
-
-                    <TextBlock Text="Company"
-                              FontSize="12"
-                              Foreground="Gray"
-                              HorizontalAlignment="Center"
-                              Margin="0,3,0,20"/>
-
-                    <Button Content="Главная"
-                           Height="34"
-                           Background="Transparent"
-                           BorderThickness="0"
-                           Click="HomeButton_Click"/>
-
-                    <Button Content="Вакансии"
-                           Height="34"
-                           Background="Transparent"
-                           BorderThickness="0"
-                           Click="VacanciesButton_Click"/>
-
-                    <Button Content="Кандидаты"
-                           Height="34"
-                           Background="Transparent"
-                           BorderThickness="0"
-                           Click="CandidatesButton_Click"/>
-
-                    <Button Content="Заявки"
-                           Height="34"
-                           Background="Transparent"
-                           BorderThickness="0"
-                           Click="ApplicationsButton_Click"/>
-
-                    <Button Content="Собеседования"
-                           Height="34"
-                           Background="Transparent"
-                           BorderThickness="0"
-                           Click="InterviewsButton_Click"/>
-
-                    <Button Content="Сотрудники"
-                           Height="34"
-                           Background="Transparent"
-                           BorderThickness="0"
-                           Click="EmployeesButton_Click"/>
-
-                    <Button Content="Отделы"
-                           Height="34"
-                           Background="Transparent"
-                           BorderThickness="0"
-                           Click="DepartmentsButton_Click"/>
-
-                    <Separator Margin="5,10"/>
-
-                    <Button Content="Профиль"
-                           Height="34"
-                           Background="Transparent"
-                           BorderThickness="0"
-                           Click="ProfileButton_Click"/>
-
-                    <Button Content="Менеджер-панель"
-                           Height="34"
-                           Background="Transparent"
-                           BorderThickness="0"
-                           Click="ManagerButton_Click"/>
-
-                    <Button Content="Админ-панель"
-                           Height="34"
-                           Background="#D4E5F7"
-                           Foreground="#1683CE"
-                           BorderThickness="0"
-                           Click="AdminButton_Click"/>
-
-                </StackPanel>
-
+                    <StackPanel Grid.Column="1">
+                        <Border Height="145" Background="#F1F3F5" CornerRadius="4" ClipToBounds="True">
+                            <Image x:Name="ProfileImage" Stretch="Uniform"/>
+                        </Border>
+                        <Button Content="Загрузить фото" Height="32" Margin="0,8,0,14"
+                                Click="SelectPhoto_Click"/>
+                        <TextBlock Text="Логин"/>
+                        <TextBox x:Name="TxtLogin" IsReadOnly="True" d:Text="ivanov"/>
+                        <TextBlock Text="Роль"/>
+                        <TextBlock x:Name="TxtRole" Margin="0,4,0,11" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" d:Text="Пользователь"/>
+                        <TextBlock Text="Статус"/>
+                        <TextBlock x:Name="TxtStatus" Margin="0,4,0,11" d:Text="Активен"/>
+                    </StackPanel>
+                </Grid>
             </ScrollViewer>
 
-            <Button Grid.Row="1"
-                   Content="Выйти"
-                   Height="30"
-                   Margin="10"
-                   Click="ExitButton_Click"/>
-
-        </Grid>
-
-
-        <Grid Grid.Column="1" Margin="15">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="55"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <TextBlock Text="Мой профиль" FontSize="25" FontWeight="Bold"/>
-
-            <Grid Grid.Row="1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="190"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Margin="0,10,15,0">
-
-                    <TextBlock Text="Имя"/>
-                    <TextBox x:Name="TxtFirstName" Height="30" Margin="0,5,0,12"/>
-
-                    <TextBlock Text="Фамилия"/>
-                    <TextBox x:Name="TxtLastName" Height="30" Margin="0,5,0,12"/>
-                    <TextBlock Text="Отчество"/>
-                    <TextBox x:Name="TxtMiddleName" MaxLength="50" Height="30" Margin="0,5,0,12"/>
-
-                    <TextBlock Text="Логин"/>
-                    <TextBox x:Name="TxtLogin" Height="30" Margin="0,5,0,12" IsReadOnly="True"/>
-
-                    <TextBlock Text="Роль"/>
-                    <TextBlock x:Name="TxtRole" Height="30" Margin="0,5,0,12" VerticalAlignment="Center" FontSize="14" Foreground="#0066CC" FontWeight="Bold"/>
-
-                    <TextBlock Text="Email"/>
-                    <TextBox x:Name="TxtEmail" Height="30" Margin="0,5,0,12"/>
-
-                    <TextBlock Text="Телефон"/>
-                    <TextBox x:Name="TxtPhone" MaxLength="20" Height="30" Margin="0,5,0,12"/>
-
-                    <TextBlock Text="Город"/>
-                    <TextBox x:Name="TxtCity" MaxLength="100" Height="30" Margin="0,5,0,12"/>
-
-                    <TextBlock Text="Почтовый индекс"/>
-                    <TextBox x:Name="TxtPostalCode" MaxLength="12" Height="30" Margin="0,5,0,12"/>
-
-                    <TextBlock Text="Статус"/>
-                    <TextBlock x:Name="TxtStatus" Height="25" Margin="0,5,0,12" VerticalAlignment="Center" FontSize="13"/>
-
-                    <TextBlock Text="Опыт (лет)"/>
-                    <TextBox x:Name="TxtExperience" Height="30" Margin="0,5,0,12"/>
-
-                    <Button Content="Сохранить" Width="120" Height="32"
-                            HorizontalAlignment="Left" Margin="0,15,0,0"
-                            Click="SaveButton_Click"/>
-                </StackPanel>
-
-                <StackPanel Grid.Column="1">
-                    <Border Background="#F2F2F2" Height="145">
-                        <Image x:Name="ProfileImage" Stretch="Uniform"/>
-                    </Border>
-
-
-                    <Button Content="Изменить пароль"
-                            Height="32" Margin="0,10,0,0"/>
-                </StackPanel>
-            </Grid>
+            <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                <TextBlock x:Name="ProfileMessage" TextWrapping="Wrap" MaxHeight="44"/>
+                <Button Content="Сохранить" Width="120" Height="32" HorizontalAlignment="Left"
+                        Margin="0,5,0,0" Background="#D4E5F7" Foreground="#1683CE"
+                        Click="SaveButton_Click"/>
+            </StackPanel>
         </Grid>
     </Grid>
 </Page>

@@ -16,7 +16,6 @@ namespace ProjectApp.Pages
             Loaded += HomePage_Loaded;
         }
 
-        // Загрузка страницы
 
         private void HomePage_Loaded(object sender, RoutedEventArgs e)
         {
@@ -29,7 +28,6 @@ namespace ProjectApp.Pages
             LoadUserRole();
         }
 
-        // Получение пользователя и роли
 
         private void LoadUserRole()
         {
@@ -63,7 +61,6 @@ namespace ProjectApp.Pages
 
                     currentRole = role.RoleName;
 
-                    ConfigureMenu();
                     ConfigureWelcome(user.Login);
                 }
             }
@@ -77,38 +74,8 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Настройка меню по ролям
 
-        private void ConfigureMenu()
-        {
-            bool isAdmin = currentRole == "Администратор";
-            bool isManager = currentRole == "HR-менеджер";
 
-            bool isStaff = isAdmin || isManager;
-
-            BtnVacancies.Visibility = Visibility.Visible;
-            BtnApplications.Visibility = Visibility.Visible;
-            BtnInterviews.Visibility = Visibility.Visible;
-            BtnProfile.Visibility = Visibility.Visible;
-            BtnAbouthCompany.Visibility = Visibility.Visible;
-
-            BtnCandidates.Visibility = isStaff
-                ? Visibility.Visible : Visibility.Collapsed;
-
-            BtnEmployees.Visibility = isStaff
-                ? Visibility.Visible : Visibility.Collapsed;
-
-            BtnDepartments.Visibility = isStaff
-                ? Visibility.Visible : Visibility.Collapsed;
-
-            BtnAdmin.Visibility = isAdmin
-                ? Visibility.Visible : Visibility.Collapsed;
-
-            BtnManager.Visibility = isManager
-                ? Visibility.Visible : Visibility.Collapsed;
-        }
-
-        // Приветствие
 
         private void ConfigureWelcome(string login)
         {
@@ -145,7 +112,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Проверка доступа
 
         private bool HasRole(params string[] roles)
         {
@@ -153,7 +119,6 @@ namespace ProjectApp.Pages
                    roles.Contains(currentRole);
         }
 
-        // Навигация
 
         private void HomeButton_Click(object sender, RoutedEventArgs e)
         {
@@ -175,10 +140,7 @@ namespace ProjectApp.Pages
         private void ApplicationsButton_Click(object sender, RoutedEventArgs e)
         {
             if (HasRole("Пользователь", "HR-менеджер", "Администратор"))
-                NavigationService.Navigate(
-                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
-                    ? (Page)new Carts.JobApplicationPage()
-                    : new ApplicationPage());
+                NavigationService.Navigate(new ApplicationPage());
         }
 
         private void InterviewsButton_Click(object sender, RoutedEventArgs e)
@@ -222,7 +184,6 @@ namespace ProjectApp.Pages
                 NavigationService.Navigate(new ProfilePage());
         }
 
-        // Выход
 
         private void ExitButton_Click(object sender, RoutedEventArgs e)
         {

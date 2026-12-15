@@ -9,6 +9,15 @@
       Title="AbouthCompanyPage"  Background="White" >
 
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="190"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <navigation:SectionNavigation xmlns:navigation="clr-namespace:ProjectApp.Pages"/>
+        <StackPanel Grid.Column="1" Margin="24">
+            <TextBlock Text="О компании" FontSize="26" FontWeight="Bold"/>
+            <TextBlock Text="ThunderRobot" Margin="0,10,0,0" FontSize="16"/>
+        </StackPanel>
         
     </Grid>
 </Page>

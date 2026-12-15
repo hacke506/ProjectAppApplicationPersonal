@@ -14,13 +14,16 @@ namespace ProjectApp.Helpers
         /// </summary>
         public static bool CreateApplication(Applications application)
         {
+            if (!CurrentUser.IsCandidate || application == null)
+                return false;
+
             try
             {
                 using (var db = new DatabaseApplicationPersonalEntities())
                 {
                     // Проверяем существование кандидата
                     db.Database.ExecuteSqlCommand("EXEC dbo.ExpireUnscheduledApplications");
-                    var candidate = db.Candidates.FirstOrDefault(c => c.CandidateID == application.CandidateID);
+                    var candidate = db.Candidates.FirstOrDefault(c => c.CandidateID == application.CandidateID && c.UserID == CurrentUser.User.UserID);
                     if (candidate == null)
                     {
                         throw new Exception("Кандидат не найден в системе.");
@@ -77,15 +80,13 @@ namespace ProjectApp.Helpers
                 contractNumber = (contractNumber ?? string.Empty).Trim();
                 if (applicationID <= 0)
                     throw new ArgumentException("Некорректный номер заявки.");
-                if (hireDate.Date > DateTime.Today)
-                    throw new ArgumentException("Дата выхода не может быть позже сегодняшнего дня.");
                 if (salary < 0 || salary > 99999999.99m)
                     throw new ArgumentException("Укажите корректный оклад.");
                 if (string.IsNullOrWhiteSpace(contractNumber) || contractNumber.Length > 50)
                     throw new ArgumentException("Укажите номер договора длиной не более 50 символов.");
 
                 using (var db = new DatabaseApplicationPersonalEntities())
-                using (var transaction = db.Database.BeginTransaction())
+                using (var transaction = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable))
                 {
                     var application = db.Applications.FirstOrDefault(a => a.ApplicationID == applicationID);
 
@@ -131,9 +132,16 @@ namespace ProjectApp.Helpers
                 using (var db = new DatabaseApplicationPersonalEntities())
                 {
                     db.Database.ExecuteSqlCommand("EXEC dbo.ExpireUnscheduledApplications");
+                    var user = CurrentUser.User;
+                    if (user == null)
+                        return new List<ApplicationViewModel>();
+
+                    bool isStaff = CurrentUser.IsAdmin || CurrentUser.IsManager;
+                    int userId = user.UserID;
                     var result = (from a in db.Applications
                                  join c in db.Candidates on a.CandidateID equals c.CandidateID
                                  join v in db.Vacancies on a.VacancyID equals v.VacancyID
+                                 where isStaff || c.UserID == userId
                                  orderby a.ApplicationDate descending
                                  select new ApplicationViewModel
                                  {
@@ -162,49 +170,13 @@ namespace ProjectApp.Helpers
         }
 
         /// <summary>
-        /// Обновляет статус заявки
-        /// </summary>
-        public static bool UpdateApplicationStatus(int applicationID, string newStatus)
-        {
-            try
-            {
-                // Список допустимых статусов
-                var allowedStatuses = new[] { "На рассмотрении", "Принят", "Отказано", "Собеседование" };
-
-                if (!allowedStatuses.Contains(newStatus))
-                {
-                    throw new Exception("Недопустимый статус: " + newStatus);
-                }
-
-                using (var db = new DatabaseApplicationPersonalEntities())
-                {
-                    var application = db.Applications.FirstOrDefault(a => a.ApplicationID == applicationID);
-                    if (application == null)
-                    {
-                        throw new Exception("Заявка не найдена.");
-                    }
-
-                    application.Status = newStatus;
-                    db.SaveChanges();
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Windows.MessageBox.Show(
-                    "Ошибка при обновлении статуса: " + ex.Message,
-                    "Ошибка",
-                    System.Windows.MessageBoxButton.OK,
-                    System.Windows.MessageBoxImage.Error);
-                return false;
-            }
-        }
-
-        /// <summary>
         /// Удаляет заявку
         /// </summary>
         public static bool DeleteApplication(int applicationID)
         {
+            if (!CurrentUser.IsAdmin && !CurrentUser.IsManager)
+                return false;
+
             try
             {
                 using (var db = new DatabaseApplicationPersonalEntities())
@@ -214,6 +186,9 @@ namespace ProjectApp.Helpers
                     {
                         throw new Exception("Заявка не найдена.");
                     }
+
+                    if (application.Interviews.Any() || application.Employees.Any())
+                        throw new InvalidOperationException("У заявки уже есть собеседование или запись о найме. История сохраняется.");
 
                     db.Applications.Remove(application);
                     db.SaveChanges();

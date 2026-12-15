@@ -26,7 +26,10 @@ namespace ProjectApp.Pages
             ManagerLink.Visibility = CurrentUser.IsManager ? Visibility.Visible : Visibility.Collapsed;
             AdminLink.Visibility = CurrentUser.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
 
-            var current = NavigationService.GetNavigationService(this)?.Content?.GetType().Name;
+            var navigation = NavigationService.GetNavigationService(this);
+            var current = navigation?.Content?.GetType().Name;
+            BackLink.Visibility = current != nameof(HomePage) && navigation?.CanGoBack == true
+                ? Visibility.Visible : Visibility.Collapsed;
             foreach (var child in Sections.Children)
             {
                 if (child is Button button && Equals(button.Tag, current))
@@ -50,29 +53,7 @@ namespace ProjectApp.Pages
                 case nameof(HomePage): navigation.Navigate(new HomePage()); break;
                 case nameof(VacationPage): navigation.Navigate(new VacationPage()); break;
                 case nameof(CandidatePage) when isStaff: navigation.Navigate(new CandidatePage()); break;
-                case nameof(ApplicationPage):
-                    if (isStaff)
-                    {
-                        var dialog = new Window
-                        {
-                            Title = "Заявки на вакансии",
-                            Owner = Window.GetWindow(this),
-                            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                            Width = 1000, Height = 670, MinWidth = 720, MinHeight = 440,
-                            ShowInTaskbar = false,
-                            Content = new Frame
-                            {
-                                NavigationUIVisibility = NavigationUIVisibility.Hidden,
-                                Content = new Carts.JobApplicationPage()
-                            }
-                        };
-                        dialog.ShowDialog();
-                    }
-                    else
-                    {
-                        navigation.Navigate(new ApplicationPage());
-                    }
-                    break;
+                case nameof(ApplicationPage): navigation.Navigate(new ApplicationPage()); break;
                 case nameof(InterviewsPage): navigation.Navigate(new InterviewsPage()); break;
                 case nameof(WorkerPage) when isStaff: navigation.Navigate(new WorkerPage()); break;
                 case nameof(OtgelPage) when isStaff: navigation.Navigate(new OtgelPage()); break;
@@ -80,6 +61,48 @@ namespace ProjectApp.Pages
                 case nameof(ManagerPanelPage) when CurrentUser.IsManager: navigation.Navigate(new ManagerPanelPage()); break;
                 case nameof(AdminPanelPage) when CurrentUser.IsAdmin: navigation.Navigate(new AdminPanelPage()); break;
             }
+        }
+
+        internal static void ShowCard(DependencyObject source, Page page, string title)
+        {
+            var frame = new Frame
+            {
+                NavigationUIVisibility = NavigationUIVisibility.Hidden,
+                Content = page
+            };
+            var close = new Button
+            {
+                Content = "Закрыть",
+                IsCancel = true,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Padding = new Thickness(16, 5, 16, 5),
+                Margin = new Thickness(12, 4, 12, 10)
+            };
+            DockPanel.SetDock(close, Dock.Bottom);
+            var content = new DockPanel();
+            content.Children.Add(close);
+            content.Children.Add(frame);
+
+            var dialog = new Window
+            {
+                Title = title,
+                Owner = Window.GetWindow(source),
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Width = 780,
+                Height = 550,
+                MinWidth = 520,
+                MinHeight = 360,
+                ShowInTaskbar = false,
+                Content = content
+            };
+            dialog.ShowDialog();
+        }
+
+        private void Back_Click(object sender, RoutedEventArgs e)
+        {
+            var navigation = NavigationService.GetNavigationService(this);
+            if (navigation?.CanGoBack == true && !(navigation.Content is HomePage))
+                navigation.GoBack();
         }
 
         private void Logout_Click(object sender, RoutedEventArgs e)

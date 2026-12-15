@@ -15,9 +15,6 @@ using System.Windows.Shapes;
 
 namespace ProjectApp.Pages
 {
-    /// <summary>
-    /// Логика взаимодействия для AbouthCompanyPage.xaml
-    /// </summary>
     public partial class AbouthCompanyPage : Page
     {
         public AbouthCompanyPage()

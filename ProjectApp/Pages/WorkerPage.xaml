@@ -17,108 +17,8 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Боковая навигация -->
+        <navigation:SectionNavigation xmlns:navigation="clr-namespace:ProjectApp.Pages" Grid.Column="0"/>
 
-        <Grid Grid.Column="0"
-              Background="#F1F3F5">
-
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="50"/>
-            </Grid.RowDefinitions>
-
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-
-                <StackPanel Margin="10">
-
-                    <TextBlock Text="ThunderRobot"
-                               FontSize="22"
-                               FontWeight="Bold"
-                               HorizontalAlignment="Center"
-                               Foreground="#252525"/>
-
-                    <TextBlock Text="Company"
-                               FontSize="12"
-                               Foreground="Gray"
-                               HorizontalAlignment="Center"
-                               Margin="0,3,0,20"/>
-
-                    <Button Content="Главная"
-                            Height="34"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Click="HomeButton_Click"/>
-
-                    <Button Content="Вакансии"
-                            Height="34"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Click="VacanciesButton_Click"/>
-
-                    <Button Content="Кандидаты"
-                            Height="34"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Click="CandidatesButton_Click"/>
-
-                    <Button Content="Заявки"
-                            Height="34"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Click="ApplicationsButton_Click"/>
-
-                    <Button Content="Собеседования"
-                            Height="34"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Click="InterviewsButton_Click"/>
-
-                    <Button Content="Сотрудники"
-                            Height="34"
-                            Background="#D4E5F7"
-                            Foreground="#1683CE"
-                            BorderThickness="0"
-                            Click="EmployeesButton_Click"/>
-
-                    <Button Content="Отделы"
-                            Height="34"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Click="DepartmentsButton_Click"/>
-
-                    <Separator Margin="5,10"/>
-
-                    <Button Content="Профиль"
-                            Height="34"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Click="ProfileButton_Click"/>
-
-                    <Button Content="Менеджер-панель"
-                            Height="34"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Click="ManagerButton_Click"/>
-
-                    <Button Content="Админ-панель"
-                            Height="34"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Click="AdminButton_Click"/>
-
-                </StackPanel>
-
-            </ScrollViewer>
-
-            <Button Grid.Row="1"
-                    Content="Выйти"
-                    Height="30"
-                    Margin="10"
-                    Click="ExitButton_Click"/>
-
-        </Grid>
-
-        <!-- Основная рабочая область -->
 
         <Grid Grid.Column="1"
               Margin="20">
@@ -128,10 +28,9 @@
                 <RowDefinition Height="110"/>
                 <RowDefinition Height="55"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="55"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Заголовок -->
 
             <StackPanel Grid.Row="0">
 
@@ -147,7 +46,6 @@
 
             </StackPanel>
 
-            <!-- Статистика -->
 
             <UniformGrid Grid.Row="1"
                          Columns="3">
@@ -182,7 +80,7 @@
 
                     <StackPanel>
 
-                        <TextBlock Text="Активные сотрудники"
+                        <TextBlock Text="Приступили к работе"
                                    Foreground="#555555"/>
 
                         <TextBlock x:Name="TxtActiveWorkers"
@@ -220,7 +118,6 @@
 
             </UniformGrid>
 
-            <!-- Поиск и фильтрация -->
 
             <Grid Grid.Row="2">
 
@@ -255,7 +152,6 @@
 
             </Grid>
 
-            <!-- Таблица сотрудников -->
 
             <Grid Grid.Row="3">
 
@@ -320,14 +216,13 @@
 
             </Grid>
 
-            <!-- Управление сотрудниками -->
 
             <Border Grid.Row="4"
                     Background="#F1F3F5"
                     Padding="8"
                     Margin="4">
 
-                <StackPanel Orientation="Horizontal"
+                <WrapPanel
                             HorizontalAlignment="Right">
 
                     <Button Content="Добавить"
@@ -357,7 +252,7 @@
                             BorderBrush="#CCCCCC"
                             Click="BtnViewWorker_Click"/>
 
-                </StackPanel>
+                </WrapPanel>
 
             </Border>
 

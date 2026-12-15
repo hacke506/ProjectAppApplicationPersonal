@@ -22,112 +22,8 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Боковая панель -->
+        <navigation:SectionNavigation xmlns:navigation="clr-namespace:ProjectApp.Pages" Grid.Column="0"/>
 
-        <Grid Background="#F1F3F5">
-
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="55"/>
-            </Grid.RowDefinitions>
-
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-
-                <StackPanel Margin="10">
-
-                    <TextBlock Text="ThunderRobot"
-                               FontSize="22"
-                               FontWeight="Bold"
-                               HorizontalAlignment="Center"
-                               Foreground="#222222"
-                               Margin="0,5,0,0"/>
-
-                    <TextBlock Text="Company"
-                               FontSize="12"
-                               Foreground="#888888"
-                               HorizontalAlignment="Center"
-                               Margin="0,3,0,25"/>
-
-                    <Button Content="Главная"
-                            Style="{StaticResource MenuButton}"
-                            Background="#D4E5F7"
-                            Foreground="#1683CE"
-                            Click="HomeButton_Click"/>
-
-                    <Button x:Name="BtnVacancies"
-                            Content="Вакансии"
-                            Style="{StaticResource MenuButton}"
-                            Click="VacanciesButton_Click"/>
-
-                    <Button x:Name="BtnCandidates"
-                            Content="Кандидаты"
-                            Style="{StaticResource MenuButton}"
-                            Click="CandidatesButton_Click"/>
-
-                    <Button x:Name="BtnApplications"
-                            Content="Заявки"
-                            Style="{StaticResource MenuButton}"
-                            Click="ApplicationsButton_Click"/>
-
-                    <Button x:Name="BtnInterviews"
-                            Content="Собеседования"
-                            Style="{StaticResource MenuButton}"
-                            Click="InterviewsButton_Click"/>
-
-                    <Button x:Name="BtnEmployees"
-                            Content="Сотрудники"
-                            Style="{StaticResource MenuButton}"
-                            Click="EmployeesButton_Click"/>
-
-                    <Button x:Name="BtnDepartments"
-                            Content="Отделы"
-                            Style="{StaticResource MenuButton}"
-                            Click="DepartmentsButton_Click"/>
-
-                    <Button x:Name="BtnAbouthCompany"
-                            Content="О компании"
-                            Style="{StaticResource MenuButton}"
-                            Click="AboutCompanyButton_Click"/>
-
-                    <Separator Margin="5,12"
-                               Background="#D5DADF"/>
-
-                    <Button x:Name="BtnProfile"
-                            Content="Профиль"
-                            Style="{StaticResource MenuButton}"
-                            Click="ProfileButton_Click"/>
-
-                    <Button x:Name="BtnManager"
-                            Content="Менеджер-панель"
-                            Style="{StaticResource MenuButton}"
-                            Click="ManagerButton_Click"/>
-
-                    <Button x:Name="BtnAdmin"
-                            Content="Админ-панель"
-                            Style="{StaticResource MenuButton}"
-                            Click="AdminButton_Click"/>
-
-                </StackPanel>
-
-            </ScrollViewer>
-
-            <Border Grid.Row="1"
-                    BorderBrush="#DADDE1"
-                    BorderThickness="0,1,0,0"
-                    Padding="8">
-
-                <Button Content="Выйти"
-                        Height="34"
-                        Background="White"
-                        BorderBrush="#CCCCCC"
-                        Cursor="Hand"
-                        Click="ExitButton_Click"/>
-
-            </Border>
-
-        </Grid>
-
-        <!-- Основная область -->
 
         <Grid Grid.Column="1"
               Margin="20">
@@ -137,7 +33,6 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- Заголовок -->
 
             <DockPanel Grid.Row="0">
 
@@ -155,7 +50,6 @@
 
             </DockPanel>
 
-            <!-- Приветствие -->
 
             <Border Grid.Row="1"
                     Background="#F5F6F8"

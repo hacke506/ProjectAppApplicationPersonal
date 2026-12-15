@@ -22,7 +22,6 @@ namespace ProjectApp.Pages
             Loaded += InterviewsPage_Loaded;
         }
 
-        // Инициализация
 
         private void InterviewsPage_Loaded(
             object sender, RoutedEventArgs e)
@@ -39,7 +38,6 @@ namespace ProjectApp.Pages
             LoadUserRole();
         }
 
-        // Определение роли
 
         private void LoadUserRole()
         {
@@ -76,13 +74,7 @@ namespace ProjectApp.Pages
                     bool isManager =
                         currentRole == "HR-менеджер";
 
-                    BtnAdmin.Visibility = isAdmin
-                        ? Visibility.Visible
-                        : Visibility.Collapsed;
 
-                    BtnManager.Visibility = isManager
-                        ? Visibility.Visible
-                        : Visibility.Collapsed;
 
                     BtnAddInterview.Visibility =
                         isAdmin || isManager
@@ -99,7 +91,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Загрузка собеседований
 
         private void LoadInterviews()
         {
@@ -162,7 +153,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Поиск
 
         private void TxtSearch_TextChanged(
             object sender, TextChangedEventArgs e)
@@ -184,7 +174,6 @@ namespace ProjectApp.Pages
                 .ToList();
         }
 
-        // Обновление
 
         private void RefreshButton_Click(
             object sender, RoutedEventArgs e)
@@ -193,7 +182,6 @@ namespace ProjectApp.Pages
             LoadInterviews();
         }
 
-        // Просмотр собеседования
 
         private void BtnViewInterview_Click(
             object sender, RoutedEventArgs e)
@@ -232,238 +220,64 @@ namespace ProjectApp.Pages
                 MessageBoxImage.Information);
         }
 
-        // Назначение собеседования
 
-        private void BtnAddInterview_Click(
-            object sender, RoutedEventArgs e)
+        private void BtnAddInterview_Click(object sender, RoutedEventArgs e)
         {
-            if (currentRole != "Администратор" &&
-                currentRole != "HR-менеджер")
+            if (!CurrentUser.IsAdmin && !CurrentUser.IsManager)
+                return;
+
+            var applications = ApplicationHelper.GetAllApplications()
+                .Where(a => a.Status == "На рассмотрении")
+                .ToList();
+            if (applications.Count == 0)
             {
+                MessageBox.Show("Нет заявок на рассмотрении.");
                 return;
             }
 
-            try
+            var applicationPicker = new ComboBox
             {
-                using (var db =
-                    new DatabaseApplicationPersonalEntities())
+                MinHeight = 32,
+                ItemsSource = applications.Select(a => new
                 {
-                    var applications =
-                        (from a in db.Applications
-                         join c in db.Candidates
-                            on a.CandidateID equals c.CandidateID
-                         join v in db.Vacancies
-                            on a.VacancyID equals v.VacancyID
-                         where a.Status != "Отказ"
-                         select new
-                         {
-                             a.ApplicationID,
-                             Name = c.FirstName + " " +
-                                    c.LastName + " — " +
-                                    v.Position
-                         }).ToList();
+                    a.ApplicationID,
+                    Label = $"{a.CandidateName} — {a.VacancyName}"
+                }).ToList(),
+                DisplayMemberPath = "Label",
+                SelectedValuePath = "ApplicationID",
+                SelectedIndex = 0
+            };
 
-                    if (applications.Count == 0)
-                    {
-                        MessageBox.Show(
-                            "Нет доступных заявок.");
-                        return;
-                    }
+            var next = new Button { Content = "Продолжить", IsDefault = true, Margin = new Thickness(0, 10, 0, 4), MinHeight = 30 };
+            var cancel = new Button { Content = "Отмена", IsCancel = true, MinHeight = 30 };
+            var fields = new StackPanel { Margin = new Thickness(16) };
+            fields.Children.Add(new TextBlock { Text = "Выберите заявку", Margin = new Thickness(0, 0, 0, 8) });
+            fields.Children.Add(applicationPicker);
+            fields.Children.Add(next);
+            fields.Children.Add(cancel);
 
-                    Window dialog = new Window
-                    {
-                        Title = "Назначение собеседования",
-                        Width = 420,
-                        Height = 510,
-                        WindowStartupLocation =
-                            WindowStartupLocation.CenterOwner,
-                        Owner = Window.GetWindow(this),
-                        ResizeMode = ResizeMode.NoResize,
-                        Background = Brushes.White
-                    };
-
-                    StackPanel panel = new StackPanel
-                    {
-                        Margin = new Thickness(20)
-                    };
-
-                    TextBlock title = new TextBlock
-                    {
-                        Text = "Новое собеседование",
-                        FontSize = 21,
-                        FontWeight = FontWeights.SemiBold,
-                        Margin = new Thickness(0, 0, 0, 15)
-                    };
-
-                    ComboBox comboApplication = new ComboBox
-                    {
-                        Height = 32,
-                        ItemsSource = applications,
-                        DisplayMemberPath = "Name",
-                        SelectedValuePath = "ApplicationID",
-                        SelectedIndex = 0
-                    };
-
-                    DatePicker datePicker = new DatePicker
-                    {
-                        SelectedDate = DateTime.Today.AddDays(1),
-                        Height = 32
-                    };
-
-                    TextBox timeBox = new TextBox
-                    {
-                        Text = "10:00",
-                        Height = 32,
-                        Padding = new Thickness(5)
-                    };
-
-                    ComboBox typeBox = new ComboBox
-                    {
-                        Height = 32
-                    };
-
-                    typeBox.Items.Add("Очное");
-                    typeBox.Items.Add("Онлайн");
-                    typeBox.Items.Add("Телефонное");
-                    typeBox.SelectedIndex = 0;
-
-                    TextBox locationBox = new TextBox
-                    {
-                        Text = "Кабинет 103",
-                        Height = 32,
-                        Padding = new Thickness(5)
-                    };
-
-                    TextBox durationBox = new TextBox
-                    {
-                        Text = "30",
-                        Height = 32,
-                        Padding = new Thickness(5)
-                    };
-
-                    AddField(panel, "Заявка", comboApplication);
-                    AddField(panel, "Дата", datePicker);
-                    AddField(panel, "Время (чч:мм)", timeBox);
-                    AddField(panel, "Тип", typeBox);
-                    AddField(panel, "Место проведения", locationBox);
-                    AddField(panel, "Продолжительность (мин.)",
-                        durationBox);
-
-                    Button saveButton = new Button
-                    {
-                        Content = "Назначить",
-                        Height = 38,
-                        Margin = new Thickness(0, 15, 0, 0),
-                        Background = new SolidColorBrush(
-                            Color.FromRgb(22, 131, 206)),
-                        Foreground = Brushes.White,
-                        BorderThickness = new Thickness(0)
-                    };
-
-                    saveButton.Click += (s, args) =>
-                    {
-                        DateTime interviewDate;
-
-                        int duration;
-
-                        if (comboApplication.SelectedValue == null ||
-                            datePicker.SelectedDate == null ||
-                            !TimeSpan.TryParse(
-                                timeBox.Text, out TimeSpan time) ||
-                            !int.TryParse(
-                                durationBox.Text, out duration) ||
-                            duration <= 0 ||
-                            duration > 480 ||
-                            string.IsNullOrWhiteSpace(
-                                locationBox.Text))
-                        {
-                            MessageBox.Show(
-                                "Проверьте введённые данные.");
-                            return;
-                        }
-
-                        interviewDate =
-                            datePicker.SelectedDate.Value.Date.Add(time);
-
-                        if (interviewDate <= DateTime.Now)
-                        {
-                            MessageBox.Show(
-                                "Дата собеседования должна быть в будущем.");
-                            return;
-                        }
-
-                        try
-                        {
-                            var interview = new Interviews
-                            {
-                                ApplicationID =
-                                    (int)comboApplication.SelectedValue,
-
-                                InterviewerID = currentUserId,
-                                InterviewDate = interviewDate,
-                                InterviewType =
-                                    typeBox.SelectedItem.ToString(),
-                                Location = locationBox.Text.Trim(),
-                                Duration = duration,
-                                Status = "Запланировано",
-                                Result = null,
-                                Comment =
-                                    "Ожидается проведение собеседования.",
-                                CreatedAt = DateTime.Now
-                            };
-
-                            db.Interviews.Add(interview);
-                            db.SaveChanges();
-
-                            MessageBox.Show(
-                                "Собеседование успешно назначено!");
-
-                            dialog.DialogResult = true;
-                            dialog.Close();
-                        }
-                        catch (Exception ex)
-                        {
-                            MessageBox.Show(
-                                "Ошибка сохранения:\n" + ex.Message);
-                        }
-                    };
-
-                    panel.Children.Insert(0, title);
-                    panel.Children.Add(saveButton);
-
-                    dialog.Content = panel;
-
-                    if (dialog.ShowDialog() == true)
-                    {
-                        LoadInterviews();
-                    }
-                }
-            }
-            catch (Exception ex)
+            var dialog = new Window
             {
-                MessageBox.Show(
-                    "Не удалось открыть форму:\n" + ex.Message);
+                Title = "Назначение собеседования",
+                Owner = Window.GetWindow(this),
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Width = 420,
+                SizeToContent = SizeToContent.Height,
+                Content = fields
+            };
+            next.Click += (o, args) =>
+            {
+                if (applicationPicker.SelectedValue is int)
+                    dialog.DialogResult = true;
+            };
+
+            if (dialog.ShowDialog() == true && applicationPicker.SelectedValue is int id)
+            {
+                var interview = new Carts.InterviewWorkflowWindow(id) { Owner = Window.GetWindow(this) };
+                interview.ShowDialog();
+                LoadInterviews();
             }
         }
-
-        // Поля формы
-
-        private void AddField(
-            StackPanel panel,
-            string title,
-            Control control)
-        {
-            panel.Children.Add(new TextBlock
-            {
-                Text = title,
-                Margin = new Thickness(0, 7, 0, 4),
-                Foreground = Brushes.DimGray
-            });
-
-            panel.Children.Add(control);
-        }
-
-        // Модель отображения
 
         private class InterviewView
         {
@@ -492,7 +306,6 @@ namespace ProjectApp.Pages
             public string Comment { get; set; }
         }
 
-        // Навигация
 
         private void HomeButton_Click(
             object sender, RoutedEventArgs e)
@@ -515,10 +328,7 @@ namespace ProjectApp.Pages
         private void ApplicationsButton_Click(
             object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(
-                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
-                    ? (Page)new Carts.JobApplicationPage()
-                    : new ApplicationPage());
+            NavigationService.Navigate(new ApplicationPage());
         }
 
         private void InterviewsButton_Click(

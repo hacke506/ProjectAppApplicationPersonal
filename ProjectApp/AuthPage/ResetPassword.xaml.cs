@@ -21,11 +21,12 @@ namespace ProjectApp.AuthPage
         {
             string login = TxtLogin.Text.Trim();
             string email = TxtEmail.Text.Trim();
+            string currentPassword = TxtCurrentPassword.Password;
             string password = TxtNewPassword.Password;
             string confirmPassword = TxtConfirmPassword.Password;
 
             if (login == "" || email == "" ||
-                password == "" || confirmPassword == "")
+                password == "" || confirmPassword == "" || currentPassword == "")
             {
                 MessageBox.Show("Заполните все поля!");
                 return;
@@ -52,9 +53,9 @@ namespace ProjectApp.AuthPage
                         u.Email == email &&
                         u.IsActive);
 
-                    if (user == null)
+                    if (user == null || !PasswordHelper.VerifyPassword(currentPassword, user.PasswordHash))
                     {
-                        MessageBox.Show("Пользователь не найден!");
+                        MessageBox.Show("Проверьте данные и текущий пароль. Если он утерян, обратитесь к администратору.");
                         return;
                     }
 

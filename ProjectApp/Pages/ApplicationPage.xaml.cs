@@ -16,12 +16,8 @@ using ProjectApp.Helpers;
 
 namespace ProjectApp.Pages
 {
-    /// <summary>
-    /// Логика взаимодействия для ApplicationPage.xaml
-    /// </summary>
     public partial class ApplicationPage : Page
     {
-        // Переменная для хранения ID текущего кандидата (если пользователь - кандидат)
         private int? currentCandidateID = null;
 
         public ApplicationPage()
@@ -39,15 +35,22 @@ namespace ProjectApp.Pages
 
         private void ApplicationPage_Loaded(object sender, RoutedEventArgs e)
         {
+            if (CurrentUser.IsAdmin || CurrentUser.IsManager)
+            {
+                PageHeading.Text = "Заявки на вакансии";
+                PageSubtitle.Text = "Рассмотрение заявок и оформление сотрудников";
+                CandidateActions.Visibility = Visibility.Collapsed;
+                StaffActions.Visibility = Visibility.Visible;
+                RefreshApplications();
+                return;
+            }
+
             try
             {
-                // Пытаемся получить CandidateID текущего пользователя
                 GetCurrentUserCandidateID();
 
-                // Загружаем доступные вакансии в ComboBox
                 LoadVacancies();
 
-                // Загружаем заявки пользователя
                 LoadUserApplications();
                 if (initialVacancyId.HasValue)
                 {
@@ -62,9 +65,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        /// <summary>
-        /// Получает CandidateID для текущего авторизованного пользователя
-        /// </summary>
         private void GetCurrentUserCandidateID()
         {
             try
@@ -82,14 +82,10 @@ namespace ProjectApp.Pages
             }
             catch (Exception ex)
             {
-                // Если пользователь не кандидат, это допустимо
                 System.Diagnostics.Debug.WriteLine("Пользователь не явля ется кандидатом: " + ex.Message);
             }
         }
 
-        /// <summary>
-        /// Загружает список доступных вакансий в ComboBox
-        /// </summary>
         private void LoadVacancies()
         {
             try
@@ -108,9 +104,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        /// <summary>
-        /// Загружает заявки текущего пользователя-кандидата
-        /// </summary>
         private void LoadUserApplications()
         {
             try
@@ -119,7 +112,6 @@ namespace ProjectApp.Pages
                 {
                     var allApplications = ApplicationHelper.GetAllApplications();
 
-                    // Фильтруем только заявки текущего кандидата
                     var userApplications = allApplications
                         .Where(a => a.CandidateID == currentCandidateID.Value)
                         .ToList();
@@ -128,7 +120,6 @@ namespace ProjectApp.Pages
                 }
                 else
                 {
-                    // Если пользователь не кандидат, показываем пустой список
                     ApplicationsDataGrid.ItemsSource = new List<ApplicationViewModel>();
                 }
             }
@@ -138,9 +129,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        /// <summary>
-        /// Обработчик кнопки "Подать заявку"
-        /// </summary>
         private void BtnApply_Click(object sender, RoutedEventArgs e)
         {
             var vacancy = ComboVacancies.SelectedItem as VacancyViewModel;
@@ -159,7 +147,7 @@ namespace ProjectApp.Pages
                 Owner = Window.GetWindow(this),
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Width = 550,
-                Height = 650,
+                Height = Math.Min(650, SystemParameters.WorkArea.Height),
                 MinHeight = 420,
                 ShowInTaskbar = false,
                 Content = new Frame
@@ -169,6 +157,14 @@ namespace ProjectApp.Pages
                 }
             };
 
+            dialog.PreviewKeyDown += (window, args) =>
+            {
+                if (args.Key != System.Windows.Input.Key.Escape)
+                    return;
+
+                args.Handled = true;
+                dialog.Close();
+            };
             page.ApplicationHost = dialog;
             if (dialog.ShowDialog() == true)
                 RefreshApplications();
@@ -191,13 +187,32 @@ namespace ProjectApp.Pages
             RefreshApplications();
         }
 
+        private void ManageApplications_Click(object sender, RoutedEventArgs e)
+        {
+            if (!CurrentUser.IsAdmin && !CurrentUser.IsManager)
+                return;
+
+            SectionNavigation.ShowCard(this, new Carts.JobApplicationPage(), "Управление заявками");
+            RefreshApplications();
+        }
+
+        private void RefreshStaffApplications_Click(object sender, RoutedEventArgs e)
+        {
+            RefreshApplications();
+        }
+
         public void RefreshApplications()
         {
+            if (CurrentUser.IsAdmin || CurrentUser.IsManager)
+            {
+                ApplicationsDataGrid.ItemsSource = ApplicationHelper.GetAllApplications();
+                return;
+            }
+
             GetCurrentUserCandidateID();
             LoadUserApplications();
         }
 
-        // ============= Навигация =============
 
         private void HomeButton_Click(object sender, RoutedEventArgs e)
         {

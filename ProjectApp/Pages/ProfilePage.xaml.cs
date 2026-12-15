@@ -1,30 +1,23 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using ProjectApp.Helpers;
-using System.IO;
 using Microsoft.Win32;
-using IOPath = System.IO.Path;
+using ProjectApp.Helpers;
+using FilePath = System.IO.Path;
 
 namespace ProjectApp.Pages
 {
-    /// <summary>
-    /// Логика взаимодействия для ProfilePage.xaml
-    /// </summary>
     public partial class ProfilePage : Page
     {
-        private string _photoPath = null;
+        private static readonly string PhotoDirectory = FilePath.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "ThunderRobot", "ProfilePhotos");
+
+        private BitmapSource selectedPhoto;
+        private int loadedUserId;
 
         public ProfilePage()
         {
@@ -34,235 +27,209 @@ namespace ProjectApp.Pages
 
         private void ProfilePage_Loaded(object sender, RoutedEventArgs e)
         {
-            if (CurrentUser.User == null)
+            var session = CurrentUser.User;
+            if (session == null)
             {
-                NavigationService.Navigate(new AuthPage.LoginPage());
+                NavigationService?.Navigate(new AuthPage.LoginPage());
                 return;
             }
 
-            using (var db = new DatabaseApplicationPersonalEntities())
-            {
-                var user = db.Users.FirstOrDefault(u => u.UserID == CurrentUser.User.UserID);
-                var candidate = db.Candidates.FirstOrDefault(c => c.UserID == CurrentUser.User.UserID);
-
-                if (user == null)
-                {
-                    MessageBox.Show("Профиль пользователя не найден.");
-                    return;
-                }
-
-                // ===== Данные из таблицы Users =====
-                TxtLogin.Text = user.Login;
-                TxtEmail.Text = user.Email;
-
-                // Загружаем роль пользователя
-                var role = db.Roles.FirstOrDefault(r => r.RoleID == user.RoleID);
-                if (role != null)
-                {
-                    TxtRole.Text = role.RoleName;
-                }
-                else
-                {
-                    TxtRole.Text = "Роль не определена";
-                }
-
-                // Статус активности
-                TxtStatus.Text = user.IsActive ? "✓ Активен" : "✗ Неактивен";
-                TxtStatus.Foreground = user.IsActive ? 
-                    new SolidColorBrush(Color.FromRgb(39, 174, 96)) :  // Зелёный
-                    new SolidColorBrush(Color.FromRgb(231, 64, 65));   // Красный
-
-                // ===== Данные из таблицы Candidates =====
-                if (candidate != null)
-                {
-                    TxtFirstName.Text = candidate.FirstName;
-                    TxtLastName.Text = candidate.LastName;
-                    TxtMiddleName.Text = candidate.MiddleName;
-                    TxtPhone.Text = candidate.Phone ?? "";
-                    TxtCity.Text = candidate.City ?? "";
-                    TxtPostalCode.Text = candidate.PostalCode ?? "";
-                    TxtExperience.Text = candidate.Experience?.ToString() ?? "";
-
-                    // Загружаем фотографию, если она существует
-                    _photoPath = candidate.Photo;
-                    LoadProfilePhoto();
-                }
-                else
-                {
-                    TxtFirstName.Text = "";
-                    TxtLastName.Text = "";
-                    TxtMiddleName.Clear();
-                    TxtPhone.Clear();
-                    TxtCity.Clear();
-                    TxtPostalCode.Clear();
-                    TxtExperience.Text = "";
-                }
-            }
-        }
-
-        private void LoadProfilePhoto()
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(_photoPath))
-                {
-                    // По умолчанию используем заглушку
-                    ProfileImage.Source = null;
-                    return;
-                }
-
-                // Пытаемся загрузить фотографию из пути
-                if (File.Exists(_photoPath))
-                {
-                    var bitmap = new BitmapImage();
-                    bitmap.BeginInit();
-                    bitmap.UriSource = new Uri(_photoPath, UriKind.Absolute);
-                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                    bitmap.EndInit();
-                    ProfileImage.Source = bitmap;
-                }
-                else
-                {
-                    ProfileImage.Source = null;
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Ошибка при загрузке фотографии: " + ex.Message);
-                ProfileImage.Source = null;
-            }
-        }
-
-        private void SaveButton_Click(object sender, RoutedEventArgs e)
-        {
-            string firstName = TxtFirstName.Text.Trim();
-            string lastName = TxtLastName.Text.Trim();
-            string email = TxtEmail.Text.Trim();
-            string phone = TxtPhone.Text.Trim();
-            string experience = TxtExperience.Text.Trim();
-
-            if (email == "" || (CurrentUser.IsCandidate && firstName == ""))
-            {
-                MessageBox.Show("Заполните обязательные поля профиля.");
+            if (loadedUserId == session.UserID)
                 return;
-            }
 
             try
             {
                 using (var db = new DatabaseApplicationPersonalEntities())
                 {
-                    var user = db.Users.FirstOrDefault(u => u.UserID == CurrentUser.User.UserID);
-                    var candidate = db.Candidates.FirstOrDefault(c => c.UserID == CurrentUser.User.UserID);
+                    var user = db.Users.Single(u => u.UserID == session.UserID);
+                    var profile = db.Candidates.FirstOrDefault(c => c.UserID == user.UserID);
 
-                    if (user == null)
-                    {
-                        MessageBox.Show("Профиль пользователя не найден.");
-                        return;
-                    }
+                    TxtLogin.Text = user.Login;
+                    TxtEmail.Text = user.Email;
+                    TxtRole.Text = user.Roles?.RoleName ?? "Роль не определена";
+                    TxtStatus.Text = user.IsActive ? "Активен" : "Неактивен";
+                    TxtFirstName.Text = profile?.FirstName ?? "";
+                    TxtLastName.Text = profile?.LastName ?? "";
+                    TxtMiddleName.Text = profile?.MiddleName ?? "";
+                    TxtPhone.Text = profile?.Phone ?? "";
+                    TxtCity.Text = profile?.City ?? "";
+                    TxtPostalCode.Text = profile?.PostalCode ?? "";
+                    TxtExperience.Text = profile?.Experience?.ToString() ?? "";
 
-                    // Проверяем, не используется ли Email другим пользователем
-                    bool emailUsed = db.Users.Any(u => (u.Email == email || u.Login == email) && u.UserID != user.UserID);
-                    if (emailUsed)
-                    {
-                        MessageBox.Show("Этот Email уже используется другим пользователем.");
-                        return;
-                    }
-
-                    // ===== Сохраняем данные в Users =====
-                    user.Email = email;
-
-
-                    // ===== Сохраняем данные в Candidates =====
-                    if (candidate != null)
-                    {
-                        candidate.FirstName = firstName;
-                        candidate.LastName = string.IsNullOrWhiteSpace(lastName) ? null : lastName;
-                        candidate.MiddleName = TxtMiddleName.Text.Trim();
-                        candidate.Phone = string.IsNullOrWhiteSpace(phone) ? null : phone;
-                        candidate.City = TxtCity.Text.Trim();
-                        candidate.PostalCode = TxtPostalCode.Text.Trim();
-
-                        // Парсим опыт
-                        if (int.TryParse(experience, out int exp) && exp >= 0)
-                        {
-                            candidate.Experience = exp;
-                        }
-                        else
-                        {
-                            candidate.Experience = null;
-                        }
-
-
-                    }
-
-                    db.SaveChanges();
-                    CurrentUser.User.Email = user.Email;
-                    MessageBox.Show("Профиль сохранён.");
+                    selectedPhoto = null;
+                    var photo = string.IsNullOrWhiteSpace(profile?.Photo) ? user.Photo : profile.Photo;
+                    LoadSavedPhoto(photo);
+                    loadedUserId = user.UserID;
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка сохранения профиля: " + ex.Message);
+                ProfileMessage.Text = "Не удалось открыть профиль: " + ex.GetBaseException().Message;
             }
         }
 
-        private void HomeButton_Click(object sender, RoutedEventArgs e)
+        private void SelectPhoto_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new HomePage());
+            var picker = new OpenFileDialog
+            {
+                Title = "Выбор фотографии",
+                Filter = "Изображения (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
+                CheckFileExists = true
+            };
+            if (picker.ShowDialog(Window.GetWindow(this)) != true)
+                return;
+
+            try
+            {
+                if (new FileInfo(picker.FileName).Length > 15 * 1024 * 1024)
+                {
+                    ProfileMessage.Text = "Выберите изображение размером до 15 МБ.";
+                    return;
+                }
+
+                selectedPhoto = ReadPhoto(picker.FileName);
+                ProfileImage.Source = selectedPhoto;
+                ProfileMessage.Text = "Фото выбрано. Нажмите «Сохранить».";
+            }
+            catch (Exception)
+            {
+                ProfileMessage.Text = "Не удалось открыть изображение. Выберите JPG или PNG.";
+            }
         }
 
-        private void VacanciesButton_Click(object sender, RoutedEventArgs e)
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new VacationPage());
+            var session = CurrentUser.User;
+            if (session == null || session.UserID != loadedUserId)
+                return;
+
+            string firstName = TxtFirstName.Text.Trim();
+            string email = TxtEmail.Text.Trim();
+            if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(email))
+            {
+                ProfileMessage.Text = "Введите имя и электронную почту.";
+                return;
+            }
+
+            int? experience = null;
+            if (!string.IsNullOrWhiteSpace(TxtExperience.Text))
+            {
+                int years;
+                if (!int.TryParse(TxtExperience.Text, out years) || years < 0)
+                {
+                    ProfileMessage.Text = "Опыт укажите целым неотрицательным числом.";
+                    return;
+                }
+
+                experience = years;
+            }
+
+            string newPhotoFile = null;
+            bool saved = false;
+            try
+            {
+                using (var db = new DatabaseApplicationPersonalEntities())
+                {
+                    var user = db.Users.Single(u => u.UserID == session.UserID);
+                    if (db.Users.Any(u => u.UserID != user.UserID && (u.Email == email || u.Login == email)))
+                    {
+                        ProfileMessage.Text = "Этот адрес уже используется другим пользователем.";
+                        return;
+                    }
+
+                    var profile = db.Candidates.FirstOrDefault(c => c.UserID == user.UserID);
+                    if (profile == null)
+                    {
+                        profile = new Candidates { UserID = user.UserID };
+                        db.Candidates.Add(profile);
+                    }
+
+                    user.Email = email;
+                    profile.FirstName = firstName;
+                    profile.LastName = Optional(TxtLastName.Text);
+                    profile.MiddleName = Optional(TxtMiddleName.Text);
+                    profile.Phone = Optional(TxtPhone.Text);
+                    profile.City = Optional(TxtCity.Text);
+                    profile.PostalCode = Optional(TxtPostalCode.Text);
+                    profile.Experience = experience;
+
+                    if (selectedPhoto != null)
+                    {
+                        string fileName = Guid.NewGuid().ToString("N") + ".jpg";
+                        Directory.CreateDirectory(PhotoDirectory);
+                        newPhotoFile = FilePath.Combine(PhotoDirectory, fileName);
+                        var encoder = new JpegBitmapEncoder { QualityLevel = 88 };
+                        encoder.Frames.Add(BitmapFrame.Create(selectedPhoto));
+                        using (var stream = File.Open(newPhotoFile, FileMode.CreateNew))
+                            encoder.Save(stream);
+
+                        user.Photo = fileName;
+                        profile.Photo = fileName;
+                    }
+
+                    db.SaveChanges();
+                    saved = true;
+                    session.Email = user.Email;
+                    session.Photo = user.Photo;
+                    selectedPhoto = null;
+                    ProfileMessage.Text = "Профиль сохранён.";
+                }
+            }
+            catch (Exception ex)
+            {
+                if (!saved && newPhotoFile != null)
+                {
+                    try { File.Delete(newPhotoFile); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }
+
+                ProfileMessage.Text = "Не удалось сохранить профиль: " + ex.GetBaseException().Message;
+            }
         }
 
-        private void CandidatesButton_Click(object sender, RoutedEventArgs e)
+        private void LoadSavedPhoto(string photo)
         {
-            NavigationService.Navigate(new CandidatePage());
+            ProfileImage.Source = null;
+            if (string.IsNullOrWhiteSpace(photo))
+                return;
+
+            try
+            {
+                string file = FilePath.GetFileName(photo) == photo
+                    ? FilePath.Combine(PhotoDirectory, photo)
+                    : FilePath.IsPathRooted(photo)
+                        ? photo
+                        : FilePath.Combine(AppDomain.CurrentDomain.BaseDirectory, photo);
+
+                if (File.Exists(file))
+                    ProfileImage.Source = ReadPhoto(file);
+            }
+            catch (Exception)
+            {
+                ProfileMessage.Text = "Сохранённое фото не удалось открыть.";
+            }
         }
 
-        private void ApplicationsButton_Click(object sender, RoutedEventArgs e)
+        private static BitmapImage ReadPhoto(string file)
         {
-            NavigationService.Navigate(
-                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
-                    ? (Page)new Carts.JobApplicationPage()
-                    : new ApplicationPage());
+            using (var stream = File.OpenRead(file))
+            {
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.DecodePixelWidth = 640;
+                image.StreamSource = stream;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
         }
 
-        private void InterviewsButton_Click(object sender, RoutedEventArgs e)
+        private static string Optional(string value)
         {
-            NavigationService.Navigate(new InterviewsPage());
-        }
-
-        private void EmployeesButton_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService.Navigate(new WorkerPage());
-        }
-
-        private void DepartmentsButton_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService.Navigate(new OtgelPage());
-        }
-
-        private void AdminButton_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService.Navigate(new AdminPanelPage());
-        }
-
-        private void ManagerButton_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService.Navigate(new ManagerPanelPage());
-        }
-
-        private void ProfileButton_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService.Navigate(new ProfilePage());
-        }
-
-        private void ExitButton_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService.Navigate(new AuthPage.LoginPage());
+            value = value.Trim();
+            return value.Length == 0 ? null : value;
         }
     }
 }
-

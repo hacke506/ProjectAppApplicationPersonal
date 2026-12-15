@@ -22,7 +22,6 @@ namespace ProjectApp.Pages
             Loaded += OtgelPage_Loaded;
         }
 
-        // Загрузка страницы
 
         private void OtgelPage_Loaded(
             object sender, RoutedEventArgs e)
@@ -38,7 +37,6 @@ namespace ProjectApp.Pages
                 LoadDepartments();
         }
 
-        // Проверка роли
 
         private bool ConfigureMenu()
         {
@@ -68,13 +66,7 @@ namespace ProjectApp.Pages
 
                     isAuthorized = admin || manager;
 
-                    BtnAdmin.Visibility = admin
-                        ? Visibility.Visible
-                        : Visibility.Collapsed;
 
-                    BtnManager.Visibility = manager
-                        ? Visibility.Visible
-                        : Visibility.Collapsed;
 
                     if (!isAuthorized)
                     {
@@ -98,7 +90,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Загрузка отделов
 
         private void LoadDepartments()
         {
@@ -112,6 +103,7 @@ namespace ProjectApp.Pages
                         {
                             DepartmentID = d.DepartmentID,
                             DepartmentName = d.DepartmentName,
+                            EmployeeCount = db.Employees.Count(e => e.Applications.Vacancies.DepartmentID == d.DepartmentID),
                             VacancyCount = db.Vacancies.Count(
                                 v => v.DepartmentID == d.DepartmentID)
                         })
@@ -127,7 +119,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Поиск
 
         private void TxtSearch_TextChanged(
             object sender, TextChangedEventArgs e)
@@ -143,7 +134,6 @@ namespace ProjectApp.Pages
                 .ToList();
         }
 
-        // Обновление
 
         private void RefreshButton_Click(
             object sender, RoutedEventArgs e)
@@ -152,14 +142,12 @@ namespace ProjectApp.Pages
             LoadDepartments();
         }
 
-        // Выбор отдела
 
         private DepartmentView GetSelectedDepartment()
         {
             return DepartmentsDataGrid.SelectedItem as DepartmentView;
         }
 
-        // Добавление отдела
 
         private void BtnAddDepartment_Click(
             object sender, RoutedEventArgs e)
@@ -211,7 +199,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Редактирование отдела
 
         private void BtnEditDepartment_Click(
             object sender, RoutedEventArgs e)
@@ -278,7 +265,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Просмотр отдела
 
         private void BtnViewDepartment_Click(
             object sender, RoutedEventArgs e)
@@ -301,7 +287,6 @@ namespace ProjectApp.Pages
                 MessageBoxImage.Information);
         }
 
-        // Диалог ввода названия
 
         private string ShowDepartmentDialog(
             string title,
@@ -342,6 +327,7 @@ namespace ProjectApp.Pages
             TextBox input = new TextBox
             {
                 Text = initialValue,
+                MaxLength = 100,
                 Height = 30,
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 4, 0, 4)
@@ -405,7 +391,6 @@ namespace ProjectApp.Pages
                 : null;
         }
 
-        // Модель отображения
 
         private class DepartmentView
         {
@@ -414,9 +399,9 @@ namespace ProjectApp.Pages
             public string DepartmentName { get; set; }
 
             public int VacancyCount { get; set; }
+            public int EmployeeCount { get; set; }
         }
 
-        // Навигация
 
         private void HomeButton_Click(
             object sender, RoutedEventArgs e)
@@ -439,10 +424,7 @@ namespace ProjectApp.Pages
         private void ApplicationsButton_Click(
             object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(
-                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
-                    ? (Page)new Carts.JobApplicationPage()
-                    : new ApplicationPage());
+            NavigationService.Navigate(new ApplicationPage());
         }
 
         private void InterviewsButton_Click(
@@ -483,7 +465,6 @@ namespace ProjectApp.Pages
             NavigationService.Navigate(new ProfilePage());
         }
 
-        // Выход
 
         private void ExitButton_Click(
             object sender, RoutedEventArgs e)

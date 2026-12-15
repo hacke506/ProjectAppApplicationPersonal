@@ -17,9 +17,6 @@ using ProjectApp.Helpers;
 
 namespace ProjectApp.Pages
 {
-    /// <summary>
-    /// Логика взаимодействия для CandidatePage.xaml
-    /// </summary>
     public partial class CandidatePage : Page
     {
         public CandidatePage()
@@ -30,16 +27,21 @@ namespace ProjectApp.Pages
 
         private void CandidatePage_Loaded(object sender, RoutedEventArgs e)
         {
-            LoadCandidates();
+            try { LoadCandidates(); }
+            catch (Exception ex) { MessageBox.Show("Не удалось загрузить кандидатов: " + ex.GetBaseException().Message); }
         }
 
         private void LoadCandidates()
         {
+            if (!CurrentUser.IsAdmin && !CurrentUser.IsManager)
+                return;
+
             using (var db = new DatabaseApplicationPersonalEntities())
             {
                 string search = TxtSearch.Text.Trim();
                 var candidates = db.Candidates
                     .Include(c => c.Users)
+                    .Where(c => c.Users.RoleID == 3)
                     .Where(c => search == "" || c.FirstName.Contains(search) || c.LastName.Contains(search))
                     .OrderBy(c => c.LastName)
                     .ThenBy(c => c.FirstName)
@@ -77,10 +79,7 @@ namespace ProjectApp.Pages
 
         private void ApplicationsButton_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(
-                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
-                    ? (Page)new Carts.JobApplicationPage()
-                    : new ApplicationPage());
+            NavigationService.Navigate(new ApplicationPage());
         }
 
         private void InterviewsButton_Click(object sender, RoutedEventArgs e)
@@ -120,22 +119,38 @@ namespace ProjectApp.Pages
 
         private void BtnCandidateApplications_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new  Carts.CandidatePage());
+            if (!CurrentUser.IsAdmin && !CurrentUser.IsManager)
+                return;
+
+            SectionNavigation.ShowCard(this, new Carts.CandidatePage(), "Кандидаты");
+            CandidatePage_Loaded(this, e);
         }
 
         private void BtnViewCandidate_Click(object sender, RoutedEventArgs e)
         {
+            if (!CurrentUser.IsAdmin && !CurrentUser.IsManager)
+                return;
+
+            if (!(CandidatesDataGrid.SelectedValue is int candidateId))
+            {
+                MessageBox.Show("Выберите кандидата.");
+                return;
+            }
+
+            var dialog = new Windows.EditCandidateWindow(candidateId) { Owner = Window.GetWindow(this) };
+            if (dialog.ShowDialog() == true)
+                CandidatePage_Loaded(this, e);
         }
 
         private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (IsLoaded)
-                LoadCandidates();
+                CandidatePage_Loaded(this, e);
         }
 
         private void RefreshButton_Click(object sender, RoutedEventArgs e)
         {
-            LoadCandidates();
+            CandidatePage_Loaded(this, e);
         }
     }
 }

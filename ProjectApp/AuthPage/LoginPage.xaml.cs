@@ -60,27 +60,6 @@ private string captchaCode;
         NavigationService?.Navigate(new RegisterPage());
     }
 
-    // Проверка SHA256
-
-    private bool VerifyPassword(string password, string storedHash)
-    {
-        using (SHA256 sha256 = SHA256.Create())
-        {
-            byte[] bytes = Encoding.UTF8.GetBytes(password);
-            byte[] hash = sha256.ComputeHash(bytes);
-
-            string calculatedHash =
-                BitConverter.ToString(hash)
-                .Replace("-", "")
-                .ToLowerInvariant();
-
-            return string.Equals(
-                calculatedHash,
-                storedHash,
-                StringComparison.OrdinalIgnoreCase);
-        }
-    }
-
     // Отображение сообщения
 
     private void ShowError(string message)
@@ -143,9 +122,7 @@ private string captchaCode;
 
                 if (user == null ||
                     string.IsNullOrEmpty(user.PasswordHash) ||
-                    !(user.PasswordHash.StartsWith("PBKDF2$", StringComparison.Ordinal)
-                      ? PasswordHelper.VerifyPassword(password, user.PasswordHash)
-                      : VerifyPassword(password, user.PasswordHash)))
+                    !PasswordHelper.VerifyPassword(password, user.PasswordHash))
                 {
                     failedAttempts++;
 

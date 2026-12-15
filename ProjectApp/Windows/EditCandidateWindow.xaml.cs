@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Windows;
+using ProjectApp.Helpers;
 
 namespace ProjectApp.Windows
 {
@@ -12,7 +13,7 @@ namespace ProjectApp.Windows
         {
             InitializeComponent();
             candidateID = candID;
-            LoadCandidateData();
+            Loaded += (sender, args) => LoadCandidateData();
         }
 
         private void LoadCandidateData()
@@ -21,7 +22,7 @@ namespace ProjectApp.Windows
             {
                 using (var db = new DatabaseApplicationPersonalEntities())
                 {
-                    var candidate = db.Candidates.FirstOrDefault(c => c.CandidateID == candidateID);
+                    var candidate = db.Candidates.FirstOrDefault(c => c.CandidateID == candidateID && c.Users.RoleID == 3);
                     if (candidate == null)
                     {
                         MessageBox.Show("Кандидат не найден.");
@@ -48,6 +49,9 @@ namespace ProjectApp.Windows
 
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
+            if (!CurrentUser.IsAdmin && !CurrentUser.IsManager)
+                return;
+
             try
             {
                 string firstName = TxtFirstName.Text.Trim();
@@ -55,9 +59,9 @@ namespace ProjectApp.Windows
                 string phone = TxtPhone.Text.Trim();
                 string expText = TxtExperience.Text.Trim();
 
-                if (string.IsNullOrEmpty(firstName) || string.IsNullOrEmpty(lastName))
+                if (string.IsNullOrEmpty(firstName))
                 {
-                    MessageBox.Show("Пожалуйста, заполните имя и фамилию.");
+                    MessageBox.Show("Заполните имя.");
                     return;
                 }
 
@@ -77,18 +81,17 @@ namespace ProjectApp.Windows
 
                 using (var db = new DatabaseApplicationPersonalEntities())
                 {
-                    var candidate = db.Candidates.FirstOrDefault(c => c.CandidateID == candidateID);
+                    var candidate = db.Candidates.FirstOrDefault(c => c.CandidateID == candidateID && c.Users.RoleID == 3);
                     if (candidate != null)
                     {
                         candidate.FirstName = firstName;
-                        candidate.LastName = lastName;
+                        candidate.LastName = string.IsNullOrWhiteSpace(lastName) ? null : lastName;
                         candidate.Phone = string.IsNullOrWhiteSpace(phone) ? null : phone;
                         candidate.Experience = experience;
 
                         db.SaveChanges();
                         MessageBox.Show("Данные кандидата успешно обновлены.", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
-                        this.DialogResult = true;
-                        this.Close();
+                        DialogResult = true;
                     }
                 }
             }
@@ -98,10 +101,5 @@ namespace ProjectApp.Windows
             }
         }
 
-        private void CancelButton_Click(object sender, RoutedEventArgs e)
-        {
-            this.DialogResult = false;
-            this.Close();
-        }
     }
 }

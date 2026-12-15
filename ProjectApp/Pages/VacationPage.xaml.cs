@@ -25,7 +25,6 @@ namespace ProjectApp.Pages
             Loaded += VacationPage_Loaded;
         }
 
-        // Загрузка страницы
 
         private void VacationPage_Loaded(
             object sender, RoutedEventArgs e)
@@ -46,7 +45,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Настройка меню по ролям
 
         private bool ConfigureMenu()
         {
@@ -80,27 +78,15 @@ namespace ProjectApp.Pages
 
                     currentRole = role.RoleName;
 
-                    bool admin = currentRole == "Администратор";
-                    bool manager = currentRole == "HR-менеджер";
 
-                    bool staff = admin || manager;
-
-                    isCandidate = currentRole == "Пользователь";
-
-                    BtnCandidates.Visibility = staff
+                    isCandidate = user.RoleID == 3;
+                    StaffVacancyActions.Visibility = user.RoleID == 1 || user.RoleID == 2
                         ? Visibility.Visible : Visibility.Collapsed;
 
-                    BtnEmployees.Visibility = staff
-                        ? Visibility.Visible : Visibility.Collapsed;
 
-                    BtnDepartments.Visibility = staff
-                        ? Visibility.Visible : Visibility.Collapsed;
 
-                    BtnAdmin.Visibility = admin
-                        ? Visibility.Visible : Visibility.Collapsed;
 
-                    BtnManager.Visibility = manager
-                        ? Visibility.Visible : Visibility.Collapsed;
+
 
                     BtnApply.Visibility = isCandidate
                         ? Visibility.Visible : Visibility.Collapsed;
@@ -117,7 +103,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Загрузка вакансий из SQL Server
 
         private void LoadVacancies()
         {
@@ -126,11 +111,12 @@ namespace ProjectApp.Pages
                 using (var db =
                     new DatabaseApplicationPersonalEntities())
                 {
+                    bool isStaff = CurrentUser.IsAdmin || CurrentUser.IsManager;
                     vacancies =
                         (from v in db.Vacancies
                          join d in db.Departments
                          on v.DepartmentID equals d.DepartmentID
-                         where v.Status == "Открыта"
+                         where isStaff || v.Status == "Открыта"
                          select new VacancyView
                          {
                              VacancyID = v.VacancyID,
@@ -161,7 +147,6 @@ namespace ProjectApp.Pages
             }
         }
 
-        // Поиск вакансий
 
         private void TxtSearch_TextChanged(
             object sender, TextChangedEventArgs e)
@@ -178,7 +163,6 @@ namespace ProjectApp.Pages
             VacanciesDataGrid.ItemsSource = result;
         }
 
-        // Обновление списка
 
         private void RefreshButton_Click(
             object sender, RoutedEventArgs e)
@@ -188,7 +172,6 @@ namespace ProjectApp.Pages
             LoadVacancies();
         }
 
-        // Выбор вакансии
 
         private void VacanciesDataGrid_SelectionChanged(
             object sender, SelectionChangedEventArgs e)
@@ -211,7 +194,6 @@ namespace ProjectApp.Pages
             BtnApply.IsEnabled = isCandidate;
         }
 
-        // Подача заявки
 
         private void BtnApply_Click(
             object sender, RoutedEventArgs e)
@@ -223,7 +205,149 @@ namespace ProjectApp.Pages
                 NavigationService.Navigate(new ApplicationPage(selectedVacancyId));
         }
 
-        // Модель отображения вакансии
+
+        private void AddVacancy_Click(object sender, RoutedEventArgs e)
+        {
+            EditVacancy(null);
+        }
+
+        private void EditVacancy_Click(object sender, RoutedEventArgs e)
+        {
+            if (selectedVacancyId == 0)
+            {
+                MessageBox.Show("Выберите вакансию.");
+                return;
+            }
+
+            EditVacancy(selectedVacancyId);
+        }
+
+        private void EditVacancy(int? vacancyId)
+        {
+            if (!CurrentUser.IsAdmin && !CurrentUser.IsManager)
+                return;
+
+            try
+            {
+                using (var db = new DatabaseApplicationPersonalEntities())
+                {
+                    var vacancy = vacancyId.HasValue
+                        ? db.Vacancies.Find(vacancyId.Value)
+                        : new Vacancies { Status = "Открыта", OpenDate = DateTime.Today };
+                    if (vacancy == null)
+                    {
+                        MessageBox.Show("Вакансия уже удалена.");
+                        LoadVacancies();
+                        return;
+                    }
+
+                    var position = new TextBox { Text = vacancy.Position, MaxLength = 100 };
+                    var departments = new ComboBox
+                    {
+                        ItemsSource = db.Departments.OrderBy(d => d.DepartmentName).ToList(),
+                        DisplayMemberPath = "DepartmentName",
+                        SelectedValuePath = "DepartmentID"
+                    };
+                    if (vacancy.DepartmentID > 0)
+                        departments.SelectedValue = vacancy.DepartmentID;
+                    else
+                        departments.SelectedIndex = 0;
+
+                    var requirements = new TextBox
+                    {
+                        Text = vacancy.Requirements,
+                        MaxLength = 500,
+                        MinHeight = 62,
+                        AcceptsReturn = true,
+                        TextWrapping = TextWrapping.Wrap,
+                        VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+                    };
+                    var salary = new TextBox { Text = vacancy.Salary?.ToString() ?? "" };
+                    var status = new ComboBox { ItemsSource = new[] { "Открыта", "Закрыта" } };
+                    status.SelectedItem = vacancy.Status;
+                    var save = new Button { Content = "Сохранить", IsDefault = true, MinHeight = 30 };
+                    var close = new Button { Content = "Отмена", IsCancel = true, MinHeight = 30, Margin = new Thickness(0, 6, 0, 0) };
+
+                    var fields = new StackPanel { Margin = new Thickness(16) };
+                    AddVacancyField(fields, "Должность", position);
+                    AddVacancyField(fields, "Отдел", departments);
+                    AddVacancyField(fields, "Требования", requirements);
+                    AddVacancyField(fields, "Оклад", salary);
+                    AddVacancyField(fields, "Статус", status);
+                    fields.Children.Add(save);
+                    fields.Children.Add(close);
+
+                    var dialog = new Window
+                    {
+                        Title = vacancyId.HasValue ? "Редактирование вакансии" : "Новая вакансия",
+                        Owner = Window.GetWindow(this),
+                        WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                        Width = 420,
+                        Height = 455,
+                        MinHeight = 350,
+                        Content = new ScrollViewer { Content = fields, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
+                    };
+                    save.Click += (o, args) =>
+                    {
+                        if (string.IsNullOrWhiteSpace(position.Text) || !(departments.SelectedValue is int departmentId) ||
+                            !(status.SelectedItem is string selectedStatus))
+                        {
+                            MessageBox.Show(dialog, "Укажите должность, отдел и статус.");
+                            return;
+                        }
+
+                        decimal? amount = null;
+                        if (!string.IsNullOrWhiteSpace(salary.Text))
+                        {
+                            if (!decimal.TryParse(salary.Text, out decimal value) || value < 0 || value > 99999999.99m)
+                            {
+                                MessageBox.Show(dialog, "Укажите корректный оклад или оставьте поле пустым.");
+                                return;
+                            }
+                            amount = value;
+                        }
+
+                        try
+                        {
+                            if (!db.Departments.Any(d => d.DepartmentID == departmentId))
+                                throw new InvalidOperationException("Выбранный отдел больше недоступен.");
+
+                            vacancy.Position = position.Text.Trim();
+                            vacancy.DepartmentID = departmentId;
+                            vacancy.Requirements = string.IsNullOrWhiteSpace(requirements.Text) ? null : requirements.Text.Trim();
+                            vacancy.Salary = amount;
+                            vacancy.Status = selectedStatus;
+                            if (!vacancyId.HasValue && db.Entry(vacancy).State == System.Data.Entity.EntityState.Detached)
+                            {
+                                vacancy.CreatedBy = CurrentUser.User.UserID;
+                                db.Vacancies.Add(vacancy);
+                            }
+                            db.SaveChanges();
+                            dialog.DialogResult = true;
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show(dialog, "Не удалось сохранить вакансию: " + ex.GetBaseException().Message);
+                        }
+                    };
+
+                    if (dialog.ShowDialog() == true)
+                        LoadVacancies();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось открыть вакансию: " + ex.GetBaseException().Message);
+            }
+        }
+
+        private static void AddVacancyField(StackPanel panel, string label, Control field)
+        {
+            panel.Children.Add(new TextBlock { Text = label });
+            field.MinHeight = Math.Max(30, field.MinHeight);
+            field.Margin = new Thickness(0, 3, 0, 8);
+            panel.Children.Add(field);
+        }
 
         private class VacancyView
         {
@@ -240,7 +364,6 @@ namespace ProjectApp.Pages
             public string Status { get; set; }
         }
 
-        // Навигация
 
         private void HomeButton_Click(
             object sender, RoutedEventArgs e)
@@ -267,10 +390,7 @@ namespace ProjectApp.Pages
         private void ApplicationsButton_Click(
             object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(
-                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
-                    ? (Page)new Carts.JobApplicationPage()
-                    : new ApplicationPage());
+            NavigationService.Navigate(new ApplicationPage());
         }
 
         private void InterviewsButton_Click(
@@ -323,7 +443,6 @@ namespace ProjectApp.Pages
             NavigationService.Navigate(new ProfilePage());
         }
 
-        // Выход
 
         private void ExitButton_Click(
             object sender, RoutedEventArgs e)

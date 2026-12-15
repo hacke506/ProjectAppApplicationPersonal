@@ -36,6 +36,16 @@ namespace ProjectApp.AuthPage
             if (string.IsNullOrEmpty(storedHash))
                 return false;
 
+            if (storedHash.Length == 64)
+            {
+                using (var sha256 = SHA256.Create())
+                {
+                    var hash = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password));
+                    return string.Equals(BitConverter.ToString(hash).Replace("-", ""), storedHash,
+                        StringComparison.OrdinalIgnoreCase);
+                }
+            }
+
             try
             {
                 string[] parts = storedHash.Split('$');
@@ -43,10 +53,13 @@ namespace ProjectApp.AuthPage
                 if (parts.Length != 4 || parts[0] != "PBKDF2")
                     return false;
 
-                int iterations = int.Parse(parts[1]);
+                if (!int.TryParse(parts[1], out int iterations) || iterations <= 0 || iterations > 1000000)
+                    return false;
 
                 byte[] salt = Convert.FromBase64String(parts[2]);
                 byte[] originalHash = Convert.FromBase64String(parts[3]);
+                if (salt.Length < 8 || originalHash.Length != 32)
+                    return false;
 
                 using (var pbkdf2 = new Rfc2898DeriveBytes(
                     password, salt, iterations))

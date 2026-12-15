@@ -1,136 +1,217 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using ProjectApp.Helpers;
 
 namespace ProjectApp.Pages
 {
     public partial class AdminPanelPage : Page
     {
+        private List<UserRow> users = new List<UserRow>();
+
         public AdminPanelPage()
         {
             InitializeComponent();
+            Loaded += (sender, args) =>
+            {
+                if (CurrentUser.IsAdmin)
+                    LoadUsers();
+                else
+                    MessageBox.Show("Админ-панель доступна учётной записи администратора.");
+            };
         }
 
-        // =====================================
-        // НАВИГАЦИЯ
-        // =====================================
-
-        private void HomeButton_Click(object sender, RoutedEventArgs e)
+        private void LoadUsers()
         {
-            NavigationService.Navigate(new HomePage());
+            if (!CurrentUser.IsAdmin)
+                return;
+
+            try
+            {
+                using (var db = new DatabaseApplicationPersonalEntities())
+                {
+                    users = db.Users.OrderBy(u => u.Login).Select(u => new UserRow
+                    {
+                        UserID = u.UserID,
+                        Login = u.Login,
+                        Email = u.Email,
+                        RoleName = u.Roles.RoleName,
+                        IsActive = u.IsActive
+                    }).ToList();
+                }
+
+                ApplyFilter();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось загрузить пользователей: " + ex.GetBaseException().Message);
+            }
         }
 
-        private void VacanciesButton_Click(object sender, RoutedEventArgs e)
+        private void ApplyFilter()
         {
-            NavigationService.Navigate(new VacationPage());
+            if (UsersDataGrid == null || TxtSearch == null || ComboRoleFilter == null)
+                return;
+
+            string search = TxtSearch.Text.Trim();
+            string role = (ComboRoleFilter.SelectedItem as ComboBoxItem)?.Content as string;
+            UsersDataGrid.ItemsSource = users.Where(u =>
+                (string.IsNullOrEmpty(role) || role == "Все роли" || role == u.RoleName) &&
+                (Matches(u.Login, search) || Matches(u.Email, search))).ToList();
         }
 
-        private void CandidatesButton_Click(object sender, RoutedEventArgs e)
+        private static bool Matches(string value, string search)
         {
-            NavigationService.Navigate(new CandidatePage());
+            return (value ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        private void ApplicationsButton_Click(object sender, RoutedEventArgs e)
+        private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
-            NavigationService.Navigate(
-                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
-                    ? (Page)new Carts.JobApplicationPage()
-                    : new ApplicationPage());
+            ApplyFilter();
         }
 
-        private void InterviewsButton_Click(object sender, RoutedEventArgs e)
+        private void ComboRoleFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            NavigationService.Navigate(new InterviewsPage());
+            ApplyFilter();
         }
 
-        private void EmployeesButton_Click(object sender, RoutedEventArgs e)
+        private void RefreshButton_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new WorkerPage());
+            LoadUsers();
         }
 
-        private void DepartmentsButton_Click(object sender, RoutedEventArgs e)
+        private UserRow SelectedUser()
         {
-            NavigationService.Navigate(new OtgelPage());
+            if (!CurrentUser.IsAdmin)
+                return null;
+
+            var selected = UsersDataGrid.SelectedItem as UserRow;
+            if (selected == null)
+                MessageBox.Show("Выберите пользователя в таблице.");
+            else if (selected.UserID == CurrentUser.User.UserID)
+            {
+                MessageBox.Show("Свою роль и статус здесь изменить нельзя.");
+                selected = null;
+            }
+            return selected;
         }
 
-        private void AdminButton_Click(object sender, RoutedEventArgs e)
+        private void BtnChangeRole_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new AdminPanelPage());
+            var selected = SelectedUser();
+            if (selected == null)
+                return;
+
+            try
+            {
+                using (var db = new DatabaseApplicationPersonalEntities())
+                {
+                    var user = db.Users.Single(u => u.UserID == selected.UserID);
+                    var roles = db.Roles.Where(r => r.RoleID == 1 || r.RoleID == 2 || r.RoleID == 3)
+                        .OrderBy(r => r.RoleID).ToList();
+                    var choices = new ComboBox
+                    {
+                        ItemsSource = roles,
+                        DisplayMemberPath = "RoleName",
+                        SelectedValuePath = "RoleID",
+                        SelectedValue = user.RoleID,
+                        MinHeight = 30
+                    };
+                    var dialog = new Window
+                    {
+                        Title = "Роль пользователя",
+                        Owner = Window.GetWindow(this),
+                        WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                        ShowInTaskbar = false,
+                        SizeToContent = SizeToContent.Height,
+                        ResizeMode = ResizeMode.NoResize,
+                        Width = 340
+                    };
+                    var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+                    var cancel = new Button { Content = "Отмена", IsCancel = true, Padding = new Thickness(12, 5, 12, 5) };
+                    var save = new Button { Content = "Сохранить", IsDefault = true, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(8, 0, 0, 0) };
+                    save.Click += (o, args) =>
+                    {
+                        if (choices.SelectedValue is int)
+                            dialog.DialogResult = true;
+                    };
+                    buttons.Children.Add(cancel);
+                    buttons.Children.Add(save);
+
+                    var content = new StackPanel { Margin = new Thickness(16) };
+                    content.Children.Add(new TextBlock { Text = user.Login, Margin = new Thickness(0, 0, 0, 8) });
+                    content.Children.Add(choices);
+                    buttons.Margin = new Thickness(0, 12, 0, 0);
+                    content.Children.Add(buttons);
+                    dialog.Content = content;
+
+                    if (dialog.ShowDialog() == true && choices.SelectedValue is int roleId)
+                        SaveUserChange(selected.UserID, account => account.RoleID = roleId);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось изменить роль: " + ex.GetBaseException().Message);
+            }
         }
 
-        private void ManagerButton_Click(object sender, RoutedEventArgs e)
+        private void BtnBlockUser_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new ManagerPanelPage());
+            var selected = SelectedUser();
+            if (selected == null)
+                return;
+
+            bool activate = !selected.IsActive;
+            string action = activate ? "Разблокировать" : "Заблокировать";
+            if (MessageBox.Show(action + " пользователя " + selected.Login + "?",
+                "Управление пользователями", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                SaveUserChange(selected.UserID, account => account.IsActive = activate);
         }
 
-        private void ProfileButton_Click(object sender, RoutedEventArgs e)
+        private void SaveUserChange(int userId, Action<Users> change)
         {
-            NavigationService.Navigate(new ProfilePage());
-        }
+            if (!CurrentUser.IsAdmin || userId == CurrentUser.User.UserID)
+                return;
 
-        private void ExitButton_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService.Navigate(new AuthPage.LoginPage());
-        }
+            try
+            {
+                using (var db = new DatabaseApplicationPersonalEntities())
+                using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
+                {
+                    int adminId = CurrentUser.User.UserID;
+                    if (!db.Users.Any(u => u.UserID == adminId && u.RoleID == 1 && u.IsActive))
+                        throw new InvalidOperationException("У текущей записи нет доступа к управлению пользователями.");
 
+                    var account = db.Users.Single(u => u.UserID == userId);
+                    change(account);
+                    db.SaveChanges();
+                    transaction.Commit();
+                }
 
-        private void TxtSearch_TextChanged(
-            object sender,
-            TextChangedEventArgs e)
-        {
-            // Фильтрацию добавим после проверки
-            // названий DataGrid и модели пользователей.
-        }
-
-
-
-        private void RefreshButton_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            // Здесь будет обновление данных пользователей
-            // из SQL Server.
-        }
-
-
-
-        private void ComboRoleFilter_SelectionChanged(
-            object sender,
-            SelectionChangedEventArgs e)
-        {
-            // Здесь будет фильтрация пользователей
-            // по выбранной роли.
-        }
-
-
-
-        private void BtnChangeRole_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            MessageBox.Show(
-                "Для изменения роли сначала выберите пользователя.",
-                "Управление ролями",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
-
-
-
-        private void BtnBlockUser_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            MessageBox.Show(
-                "Для блокировки сначала выберите пользователя.",
-                "Управление пользователями",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+                LoadUsers();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось сохранить изменения: " + ex.GetBaseException().Message);
+            }
         }
 
         private void StatisticButton_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new Carts.StatisticAdminPage());
+            if (CurrentUser.IsAdmin)
+                SectionNavigation.ShowCard(this, new Carts.StatisticAdminPage(), "Статистика");
+        }
+
+        private sealed class UserRow
+        {
+            public int UserID { get; set; }
+            public string Login { get; set; }
+            public string Email { get; set; }
+            public string RoleName { get; set; }
+            public bool IsActive { get; set; }
         }
     }
 }

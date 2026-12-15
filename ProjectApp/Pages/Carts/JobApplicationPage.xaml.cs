@@ -16,9 +16,6 @@ using ProjectApp.Helpers;
 
 namespace ProjectApp.Pages.Carts
 {
-    /// <summary>
-    /// Логика взаимодействия для JobApplicationPage.xaml
-    /// </summary>
     public partial class JobApplicationPage : Page
     {
         private List<ApplicationViewModel> allApplications = new List<ApplicationViewModel>();
@@ -80,9 +77,6 @@ namespace ProjectApp.Pages.Carts
             }
         }
 
-        /// <summary>
-        /// Загружает все заявки из БД
-        /// </summary>
         private void LoadApplications()
         {
             try
@@ -96,9 +90,6 @@ namespace ProjectApp.Pages.Carts
             }
         }
 
-        /// <summary>
-        /// Обновляет таблицу с учётом выбранного фильтра по статусу
-        /// </summary>
         private void UpdateDataGrid()
         {
             if (allApplications == null) return;
@@ -124,9 +115,6 @@ namespace ProjectApp.Pages.Carts
             UpdateDataGrid();
         }
 
-        /// <summary>
-        /// Кнопка Редактировать - открывает окно изменения статуса
-        /// </summary>
         private void EditButton_Click(object sender, RoutedEventArgs e)
         {
             if (!CurrentUser.IsAdmin && !CurrentUser.IsManager)
@@ -141,9 +129,6 @@ namespace ProjectApp.Pages.Carts
             LoadApplications();
         }
 
-        /// <summary>
-        /// Кнопка Удалить - с подтверждением MessageBox
-        /// </summary>
         private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -153,7 +138,6 @@ namespace ProjectApp.Pages.Carts
 
                 if (application == null) return;
 
-                // Подтверждение удаления
                 var result = MessageBox.Show(
                     $"Вы уверены, что хотите удалить заявку от {application.CandidateName} " +
                     $"на должность {application.VacancyName}?\n\n" +
