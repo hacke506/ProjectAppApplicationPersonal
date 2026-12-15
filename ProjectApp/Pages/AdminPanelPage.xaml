@@ -87,12 +87,11 @@
 
                     <Separator Margin="5,10"/>
 
-                    <Button Content="Админ-панель"
+                    <Button Content="Профиль"
                             Height="34"
-                            Background="#D4E5F7"
-                            Foreground="#1683CE"
+                            Background="Transparent"
                             BorderThickness="0"
-                            Click="AdminButton_Click"/>
+                            Click="ProfileButton_Click"/>
 
                     <Button Content="Менеджер-панель"
                             Height="34"
@@ -100,11 +99,12 @@
                             BorderThickness="0"
                             Click="ManagerButton_Click"/>
 
-                    <Button Content="Профиль"
+                    <Button Content="Админ-панель"
                             Height="34"
-                            Background="Transparent"
+                            Background="#D4E5F7"
+                            Foreground="#1683CE"
                             BorderThickness="0"
-                            Click="ProfileButton_Click"/>
+                            Click="AdminButton_Click"/>
 
                 </StackPanel>
 
@@ -182,7 +182,7 @@
 
                     <ComboBoxItem Content="HR-менеджер"/>
 
-                    <ComboBoxItem Content="Кандидат"/>
+                    <ComboBoxItem Content="Пользователь"/>
 
                 </ComboBox>
 

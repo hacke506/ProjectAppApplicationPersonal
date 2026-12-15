@@ -131,7 +131,7 @@ namespace ProjectApp.Pages
                     "• Планирование собеседований\n" +
                     "• Работа с кандидатами";
             }
-            else if (currentRole == "Кандидат")
+            else if (currentRole == "Пользователь")
             {
                 TxtFeatures.Text =
                     "• Просмотр открытых вакансий\n" +
@@ -162,7 +162,7 @@ namespace ProjectApp.Pages
 
         private void VacanciesButton_Click(object sender, RoutedEventArgs e)
         {
-            if (HasRole("Кандидат", "HR-менеджер", "Администратор"))
+            if (HasRole("Пользователь", "HR-менеджер", "Администратор"))
                 NavigationService.Navigate(new VacationPage());
         }
 
@@ -174,13 +174,16 @@ namespace ProjectApp.Pages
 
         private void ApplicationsButton_Click(object sender, RoutedEventArgs e)
         {
-            if (HasRole("Кандидат", "HR-менеджер", "Администратор"))
-                NavigationService.Navigate(new ApplicationPage());
+            if (HasRole("Пользователь", "HR-менеджер", "Администратор"))
+                NavigationService.Navigate(
+                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
+                    ? (Page)new Carts.JobApplicationPage()
+                    : new ApplicationPage());
         }
 
         private void InterviewsButton_Click(object sender, RoutedEventArgs e)
         {
-            if (HasRole("Кандидат", "HR-менеджер", "Администратор"))
+            if (HasRole("Пользователь", "HR-менеджер", "Администратор"))
                 NavigationService.Navigate(new InterviewsPage());
         }
 

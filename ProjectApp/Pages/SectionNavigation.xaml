@@ -1,0 +1,39 @@
+<UserControl x:Class="ProjectApp.Pages.SectionNavigation"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="190" Background="#F1F3F5" Loaded="Navigation_Loaded">
+    <UserControl.Resources>
+        <Style x:Key="SectionButton" TargetType="Button">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#252525"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </UserControl.Resources>
+    <DockPanel Margin="10">
+        <Button DockPanel.Dock="Bottom" Content="Выйти" Height="30" Margin="0,10,0,0"
+                Click="Logout_Click"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="ThunderRobot" FontSize="22" FontWeight="Bold"
+                           HorizontalAlignment="Center" Foreground="#222222" Margin="0,5,0,0"/>
+                <TextBlock Text="Company" FontSize="12" Foreground="#777777"
+                           HorizontalAlignment="Center" Margin="0,3,0,20"/>
+                <StackPanel x:Name="Sections">
+                    <Button Content="Главная" Tag="HomePage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Button Content="Вакансии" Tag="VacationPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Button x:Name="CandidatesLink" Content="Кандидаты" Tag="CandidatePage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Button Content="Заявки" Tag="ApplicationPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Button Content="Собеседования" Tag="InterviewsPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Button x:Name="EmployeesLink" Content="Сотрудники" Tag="WorkerPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Button x:Name="DepartmentsLink" Content="Отделы" Tag="OtgelPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Separator Margin="5,8"/>
+                    <Button Content="Профиль" Tag="ProfilePage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Button x:Name="ManagerLink" Content="Менеджер-панель" Tag="ManagerPanelPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                    <Button x:Name="AdminLink" Content="Админ-панель" Tag="AdminPanelPage" Style="{StaticResource SectionButton}" Click="Section_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

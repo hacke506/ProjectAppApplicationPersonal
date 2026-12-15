@@ -42,7 +42,7 @@
                                    Margin="0,0,0,22"
                                    HorizontalAlignment="Center" />
 
-                        <TextBlock Text="Логин" Foreground="#465366" Margin="0,0,0,6" />
+                        <TextBlock Text="Логин или почта" Foreground="#465366" Margin="0,0,0,6" />
                         <TextBox x:Name="TxtLogin"
                                  Height="40"
                                  FontSize="14"

@@ -21,13 +21,13 @@ namespace ProjectApp.AuthPage
         private void BtnRegister_Click(object sender, RoutedEventArgs e)
         {
             string login = TxtLogin.Text.Trim();
-            string firstName = TxtFirstName.Text.Trim();
-            string lastName = TxtLastName.Text.Trim();
+
+
             string email = TxtEmail.Text.Trim();
             string password = TxtPassword.Password;
             string confirmPassword = TxtConfirmPassword.Password;
 
-            if (login == "" || firstName == "" || lastName == "" || email == "" ||
+            if (login == "" || email == "" ||
                 password == "" || confirmPassword == "")
             {
                 MessageBox.Show("Заполните все поля!");
@@ -59,7 +59,7 @@ namespace ProjectApp.AuthPage
                     using (var transaction = db.Database.BeginTransaction())
                     {
                     bool exists = db.Users.Any(u =>
-                        u.Login == login || u.Email == email);
+                        u.Login == login || u.Email == email || u.Login == email || u.Email == login);
 
                     if (exists)
                     {
@@ -68,11 +68,11 @@ namespace ProjectApp.AuthPage
                     }
 
                     var role = db.Roles.FirstOrDefault(
-                        r => r.RoleName == "Кандидат");
+                        r => r.RoleID == 3);
 
                     if (role == null)
                     {
-                        MessageBox.Show("Роль кандидата не найдена!");
+                        MessageBox.Show("Роль пользователя не найдена!");
                         return;
                     }
 
@@ -82,6 +82,7 @@ namespace ProjectApp.AuthPage
                         Login = login,
                         Email = email,
                         PasswordHash = PasswordHelper.HashPassword(password),
+                        Photo = string.Empty,
                         IsActive = true
                     };
 
@@ -91,8 +92,8 @@ namespace ProjectApp.AuthPage
                     var candidate = new Candidates
                     {
                         UserID = user.UserID,
-                        FirstName = firstName,
-                        LastName = lastName,
+                        FirstName = string.Empty,
+                        LastName = null,
                         Experience = 0
                     };
 

@@ -8,13 +8,26 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="StatisticHRPage" Background="White">
 
-    <Grid>
-        <Grid Margin="78,30,78,27">
-            <ComboBox HorizontalAlignment="Left" Margin="488,30,0,0" VerticalAlignment="Top" Width="120"/>
-            <TextBlock HorizontalAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" Text="Статистика" FontSize="35" VerticalAlignment="Top"/>
-            <Button Content="Назад" HorizontalAlignment="Left" Margin="371,355,0,0" VerticalAlignment="Top" Height="28" Width="84"/>
-            <Button Content="Расчитать" HorizontalAlignment="Left" Margin="510,355,0,0" VerticalAlignment="Top" RenderTransformOrigin="0.477,0.008" Height="28" Width="85"/>
-        </Grid>
-
-    </Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+            <TextBlock Text="Заявки по должностям" FontSize="26" FontWeight="Bold"/>
+            <Button Content="Обновить" HorizontalAlignment="Left" Padding="14,5" Margin="0,12,0,12"
+                    Click="RefreshButton_Click"/>
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap"/>
+            <ItemsControl x:Name="VacancyChart">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,0,0,12">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Margin="8,0,0,0"/>
+                                <TextBlock Text="{Binding Position}" TextWrapping="Wrap"/>
+                            </DockPanel>
+                            <ProgressBar Height="12" Margin="0,4,0,0" Maximum="{Binding Maximum}"
+                                         Value="{Binding Count, Mode=OneWay}" Foreground="#1683CE"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

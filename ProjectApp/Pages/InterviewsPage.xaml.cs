@@ -116,6 +116,7 @@ namespace ProjectApp.Pages
                             on a.CandidateID equals c.CandidateID
                         join v in db.Vacancies
                             on a.VacancyID equals v.VacancyID
+                        where a.Status != "Ожидает записи" && a.Status != "Аннулирована"
                         select new InterviewView
                         {
                             InterviewID = i.InterviewID,
@@ -136,7 +137,7 @@ namespace ProjectApp.Pages
                             Comment = i.Comment
                         };
 
-                    if (currentRole == "Кандидат")
+                    if (currentRole == "Пользователь")
                     {
                         query = query.Where(i =>
                             db.Applications.Any(a =>
@@ -514,7 +515,10 @@ namespace ProjectApp.Pages
         private void ApplicationsButton_Click(
             object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new ApplicationPage());
+            NavigationService.Navigate(
+                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
+                    ? (Page)new Carts.JobApplicationPage()
+                    : new ApplicationPage());
         }
 
         private void InterviewsButton_Click(

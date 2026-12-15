@@ -9,6 +9,153 @@
       Title="JobApplicationPage" Background="White">
 
     <Grid>
-        
+        <Grid x:Name="ManagementPanel" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="50"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и контролы -->
+        <Grid Margin="20,10,20,10" Background="White">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="210"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Заявки на вакансии" FontSize="28" FontWeight="Bold" Foreground="#252525"/>
+                <TextBlock Text="Список всех заявок в системе" FontSize="12" Foreground="#888888" Margin="0,3,0,0"/>
+            </StackPanel>
+
+            <ComboBox Grid.Column="1" x:Name="ComboStatus" VerticalAlignment="Center" Height="32" Padding="8,5">
+                <ComboBoxItem Content="Все"/>
+                <ComboBoxItem Content="На рассмотрении"/>
+                <ComboBoxItem Content="Принят"/>
+                <ComboBoxItem Content="Отказано"/>
+                <ComboBoxItem Content="Собеседование"/>
+                <ComboBoxItem Content="Ожидает записи"/>
+                <ComboBoxItem Content="Ответы отправлены"/>
+                <ComboBoxItem Content="Аннулирована"/>
+            </ComboBox>
+        </Grid>
+
+        <!-- Таблица заявок -->
+        <DataGrid Grid.Row="1" x:Name="ApplicationsDataGrid" Margin="20,10,20,10"
+                  AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                  RowHeight="40" Background="White" BorderBrush="#E1E5E9">
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding ApplicationID}" Width="60"/>
+                <DataGridTextColumn Header="Кандидат" Binding="{Binding CandidateName}" Width="150"/>
+                <DataGridTextColumn Header="Вакансия" Binding="{Binding VacancyName}" Width="150"/>
+                <DataGridTextColumn Header="Дата подачи" Binding="{Binding ApplicationDate, StringFormat=dd.MM.yyyy}" Width="120"/>
+                <DataGridTemplateColumn Header="Статус" Width="150">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="5,0"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Колонка с кнопками -->
+                <DataGridTemplateColumn Header="Действия" Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="5">
+                                <Button Content="Открыть" Width="60" Height="30" Margin="0,0,5,0"
+                                        Background="#E6F1FC" Foreground="#1683CE" BorderBrush="#B7D5F5"
+                                        Click="EditButton_Click" Tag="{Binding ApplicationID}"/>
+                                <Button Content="Удалить" Width="60" Height="30"
+                                        Background="#FFE6E6" Foreground="#E74C3C" BorderBrush="#E74C3C"
+                                        Click="DeleteButton_Click" Tag="{Binding ApplicationID}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Кнопки управления -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="20">
+            <Button Content="Оформить на работу" Width="155" Height="32" Margin="0,0,10,0"
+                    Background="#1683CE" Foreground="White" BorderThickness="0"
+                    Click="HireButton_Click"/>
+            <Button Content="Обновить" Width="100" Height="32"
+                    Background="#E6F1FC" Foreground="#1683CE" BorderBrush="#B7D5F5"
+                    Click="RefreshButton_Click"/>
+        </StackPanel>
+
+        <Grid x:Name="HireOverlay" Grid.RowSpan="3" Panel.ZIndex="10"
+              Visibility="Collapsed" Background="#80000000">
+            <Border Width="500" MaxHeight="430" Padding="22" Background="White"
+                    BorderBrush="#B7D5F5" BorderThickness="2"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Анкета оформления сотрудника" FontSize="22"
+                                   FontWeight="Bold" Foreground="#252525" Margin="0,0,0,16"/>
+                        <TextBlock Text="Кандидат" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="HireCandidateText" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                        <TextBlock Text="Вакансия / должность" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="HireVacancyText" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                        <TextBlock Text="Отдел" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="HireDepartmentText" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                        <TextBlock Text="Дата выхода" Margin="0,0,0,4"/>
+                        <DatePicker x:Name="HireDatePicker" Height="32" Margin="0,0,0,10"/>
+                        <TextBlock Text="Оклад" Margin="0,0,0,4"/>
+                        <TextBox x:Name="HireSalaryTextBox" Height="32" Padding="8,5" Margin="0,0,0,10"/>
+                        <TextBlock Text="Номер договора (максимум 50 символов)" Margin="0,0,0,4"/>
+                        <TextBox x:Name="HireContractTextBox" Height="32" Padding="8,5" Margin="0,0,0,16"/>
+                        <TextBlock Text="Должность и отдел определяются выбранной вакансией. Комментарий HR не сохраняется: в текущей схеме БД такого поля нет."
+                                   TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,16"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Отмена" Width="100" Height="35" Margin="0,0,10,0"
+                                    Background="#E6F1FC" Foreground="#1683CE" BorderBrush="#B7D5F5"
+                                    Click="CancelHireButton_Click"/>
+                            <Button Content="Сохранить найм" Width="130" Height="35"
+                                    Background="#1683CE" Foreground="White" BorderThickness="0"
+                                    Click="ConfirmHireButton_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+        </Grid>
+        <ScrollViewer x:Name="CandidateForm" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="460" Margin="24" VerticalAlignment="Top">
+                <TextBlock Text="Заявка на работу" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
+                <TextBlock Text="Фамилия (если есть)" Margin="0,0,0,4"/>
+                <TextBox x:Name="FormLastName" MaxLength="50" MinHeight="30" Margin="0,0,0,10"/>
+                <TextBlock Text="Имя" Margin="0,0,0,4"/>
+                <TextBox x:Name="FormFirstName" MaxLength="50" MinHeight="30" Margin="0,0,0,10"/>
+                <TextBlock Text="Отчество (если есть)" Margin="0,0,0,4"/>
+                <TextBox x:Name="FormMiddleName" MaxLength="50" MinHeight="30" Margin="0,0,0,10"/>
+                <TextBlock Text="Номер телефона" Margin="0,0,0,4"/>
+                <TextBox x:Name="FormPhone" MaxLength="20" MinHeight="30" Margin="0,0,0,10"/>
+                <TextBlock Text="Город" Margin="0,0,0,4"/>
+                <TextBox x:Name="FormCity" MaxLength="100" MinHeight="30" Margin="0,0,0,10"/>
+                <TextBlock Text="Почтовый индекс" Margin="0,0,0,4"/>
+                <TextBox x:Name="FormPostalCode" MaxLength="12" MinHeight="30" Margin="0,0,0,10"/>
+                <TextBlock Text="Должность" Margin="0,0,0,6"/>
+                <ComboBox x:Name="PositionCombo" Height="34" SelectedValuePath="VacancyID"
+                          SelectionChanged="PositionCombo_SelectionChanged">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="4">
+                                <TextBlock Text="{Binding Position}"/>
+                                <TextBlock Text="{Binding Department}" Foreground="#666666"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock x:Name="FormMessage" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                    <Button Content="Назад" Padding="16,7" Margin="0,0,8,0" Click="BackButton_Click"/>
+                    <Button x:Name="SubmitButton" Content="Отправить заявку" Padding="16,7"
+                            IsEnabled="False" Click="SubmitButton_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </Page>

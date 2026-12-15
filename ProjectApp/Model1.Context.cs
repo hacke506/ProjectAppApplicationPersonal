@@ -29,7 +29,10 @@ namespace ProjectApp
         public virtual DbSet<Candidates> Candidates { get; set; }
         public virtual DbSet<Departments> Departments { get; set; }
         public virtual DbSet<Employees> Employees { get; set; }
+        public virtual DbSet<InterviewAnswers> InterviewAnswers { get; set; }
+        public virtual DbSet<InterviewQuestions> InterviewQuestions { get; set; }
         public virtual DbSet<Interviews> Interviews { get; set; }
+        public virtual DbSet<InterviewSlots> InterviewSlots { get; set; }
         public virtual DbSet<Roles> Roles { get; set; }
         public virtual DbSet<sysdiagrams> sysdiagrams { get; set; }
         public virtual DbSet<Users> Users { get; set; }

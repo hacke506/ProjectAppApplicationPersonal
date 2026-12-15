@@ -143,20 +143,46 @@
     <Compile Include="Employees.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="Helpers\ApplicationHelper.cs" />
     <Compile Include="Helpers\CurrentUser.cs" />
+    <Compile Include="InterviewAnswers.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="InterviewQuestions.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="Interviews.cs">
       <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="InterviewSlots.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\SectionNavigation.xaml.cs">
+      <DependentUpon>SectionNavigation.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Model1.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Model1.Context.tt</DependentUpon>
     </Compile>
     <Compile Include="Model1.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="Model1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Model1.edmx</DependentUpon>
+    </Compile>
     <Compile Include="Pages\AbouthCompanyPage.xaml.cs">
       <DependentUpon>AbouthCompanyPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\Carts\CandidatePage.xaml.cs">
       <DependentUpon>CandidatePage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Carts\InterviewWorkflowWindow.xaml.cs">
+      <DependentUpon>InterviewWorkflowWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\Carts\JobApplicationPage.xaml.cs">
       <DependentUpon>JobApplicationPage.xaml</DependentUpon>
@@ -179,6 +205,9 @@
     <Compile Include="Vacancies.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="Windows\EditCandidateWindow.xaml.cs">
+      <DependentUpon>EditCandidateWindow.xaml</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AuthPage\LoginPage.xaml.cs">
@@ -189,16 +218,6 @@
     </Compile>
     <Compile Include="MainWindow\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Model1.Context.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Model1.Context.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Model1.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Model1.edmx</DependentUpon>
     </Compile>
     <Compile Include="Pages\AdminPanelPage.xaml.cs">
       <DependentUpon>AdminPanelPage.xaml</DependentUpon>
@@ -301,12 +320,19 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Pages\Carts\InterviewWorkflowWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\SectionNavigation.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Pages\Carts\JobApplicationPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Pages\Carts\StatisticAdminPage.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Pages\Carts\StatisticHRPage.xaml">
@@ -341,31 +367,43 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Windows\EditCandidateWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Icons\Actions\" />
     <Folder Include="Icons\Navigation\" />
     <Folder Include="Icons\Status\" />
-    <Folder Include="Image\AdministationProfile\" />
-    <Folder Include="Image\HR-ManagerProfile\" />
     <Folder Include="Image\UserProfile\" />
-    <Folder Include="Image\WorkerProfile\" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Image\ivanov.jpg" />
     <Content Include="Model1.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <LastGenOutput>Model1.Context.cs</LastGenOutput>
       <DependentUpon>Model1.edmx</DependentUpon>
+      <LastGenOutput>Model1.Context.cs</LastGenOutput>
     </Content>
     <Content Include="Model1.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <DependentUpon>Model1.edmx</DependentUpon>
       <LastGenOutput>Model1.cs</LastGenOutput>
     </Content>
+    <Resource Include="Image\WorkerProfile\ivanov.jpg" />
+    <Resource Include="Image\AdministationProfile\admin.png" />
+    <Resource Include="Image\HR-ManagerProfile\manager.png" />
+    <Resource Include="Image\WorkerProfile\volkova.png" />
+    <Resource Include="Image\WorkerProfile\smirnov.png" />
+    <Resource Include="Image\WorkerProfile\sokolov.png" />
+    <Resource Include="Image\WorkerProfile\petrova.png" />
+    <Resource Include="Image\WorkerProfile\orlova.png" />
+    <Content Include="CheckPhotos.sql" />
   </ItemGroup>
   <ItemGroup>
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <Analyzer Include="..\..\..\..\Downloads\EntityFramework.dll" />
+    <Analyzer Include="..\..\..\..\Downloads\EntityFramework.SqlServer.dll" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\SkiaSharp.NativeAssets.macOS.3.119.2\build\net462\SkiaSharp.NativeAssets.macOS.targets" Condition="Exists('..\packages\SkiaSharp.NativeAssets.macOS.3.119.2\build\net462\SkiaSharp.NativeAssets.macOS.targets')" />

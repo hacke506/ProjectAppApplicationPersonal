@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-    <Schema Namespace="Хранилище DatabaseApplicationPersonalModel" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+      <Schema Namespace="Хранилище DatabaseApplicationPersonalModel" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="Applications">
           <Key>
             <PropertyRef Name="ApplicationID" />
@@ -14,6 +14,13 @@
           <Property Name="VacancyID" Type="int" Nullable="false" />
           <Property Name="ApplicationDate" Type="date" Nullable="false" />
           <Property Name="Status" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="FirstName" Type="nvarchar" MaxLength="50" />
+          <Property Name="LastName" Type="nvarchar" MaxLength="50" />
+          <Property Name="MiddleName" Type="nvarchar" MaxLength="50" />
+          <Property Name="Phone" Type="nvarchar" MaxLength="20" />
+          <Property Name="City" Type="nvarchar" MaxLength="100" />
+          <Property Name="PostalCode" Type="nvarchar" MaxLength="12" />
+          <Property Name="SchedulingDeadlineUtc" Type="datetime2" Precision="0" />
         </EntityType>
         <EntityType Name="Candidates">
           <Key>
@@ -22,10 +29,13 @@
           <Property Name="CandidateID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="UserID" Type="int" Nullable="false" />
           <Property Name="FirstName" Type="nvarchar" MaxLength="50" Nullable="false" />
-          <Property Name="LastName" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="LastName" Type="nvarchar" MaxLength="50" />
           <Property Name="Phone" Type="nvarchar" MaxLength="20" />
           <Property Name="Experience" Type="int" />
           <Property Name="Photo" Type="nvarchar" MaxLength="255" />
+          <Property Name="MiddleName" Type="nvarchar" MaxLength="50" />
+          <Property Name="City" Type="nvarchar" MaxLength="100" />
+          <Property Name="PostalCode" Type="nvarchar" MaxLength="12" />
         </EntityType>
         <EntityType Name="Departments">
           <Key>
@@ -44,6 +54,24 @@
           <Property Name="ContractNumber" Type="nvarchar" MaxLength="50" Nullable="false" />
           <Property Name="Salary" Type="decimal" Precision="10" Scale="2" Nullable="false" />
         </EntityType>
+        <EntityType Name="InterviewAnswers">
+          <Key>
+            <PropertyRef Name="QuestionID" />
+          </Key>
+          <Property Name="QuestionID" Type="int" Nullable="false" />
+          <Property Name="AnswerText" Type="nvarchar" MaxLength="4000" Nullable="false" />
+          <Property Name="SubmittedAtUtc" Type="datetime2" Precision="0" Nullable="false" />
+        </EntityType>
+        <EntityType Name="InterviewQuestions">
+          <Key>
+            <PropertyRef Name="QuestionID" />
+          </Key>
+          <Property Name="QuestionID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="InterviewID" Type="int" Nullable="false" />
+          <Property Name="CreatedByUserID" Type="int" Nullable="false" />
+          <Property Name="DisplayOrder" Type="int" Nullable="false" />
+          <Property Name="QuestionText" Type="nvarchar" MaxLength="1000" Nullable="false" />
+        </EntityType>
         <EntityType Name="Interviews">
           <Key>
             <PropertyRef Name="InterviewID" />
@@ -59,6 +87,15 @@
           <Property Name="Result" Type="nvarchar" MaxLength="50" />
           <Property Name="Comment" Type="nvarchar" MaxLength="500" />
           <Property Name="CreatedAt" Type="datetime2" Precision="7" />
+          <Property Name="SelectedSlotID" Type="int" />
+        </EntityType>
+        <EntityType Name="InterviewSlots">
+          <Key>
+            <PropertyRef Name="SlotID" />
+          </Key>
+          <Property Name="SlotID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="InterviewID" Type="int" Nullable="false" />
+          <Property Name="StartsAtUtc" Type="datetime2" Precision="0" Nullable="false" />
         </EntityType>
         <EntityType Name="Roles">
           <Key>
@@ -87,6 +124,7 @@
           <Property Name="PasswordHash" Type="nvarchar" MaxLength="255" Nullable="false" />
           <Property Name="Email" Type="nvarchar" MaxLength="100" Nullable="false" />
           <Property Name="IsActive" Type="bit" Nullable="false" />
+          <Property Name="Photo" Type="nvarchar" MaxLength="150" Nullable="false" />
         </EntityType>
         <EntityType Name="Vacancies">
           <Key>
@@ -102,7 +140,7 @@
           <Property Name="Status" Type="nvarchar" MaxLength="30" Nullable="false" />
           <Property Name="Photo" Type="nvarchar" MaxLength="255" />
         </EntityType>
-        <Association Name="FK__Applicati__Candi__6383C8BA">
+        <Association Name="FK__Applicati__Candi__7FEAFD3E">
           <End Role="Candidates" Type="Self.Candidates" Multiplicity="1" />
           <End Role="Applications" Type="Self.Applications" Multiplicity="*" />
           <ReferentialConstraint>
@@ -114,7 +152,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Applicati__Vacan__6477ECF3">
+        <Association Name="FK__Applicati__Vacan__00DF2177">
           <End Role="Vacancies" Type="Self.Vacancies" Multiplicity="1" />
           <End Role="Applications" Type="Self.Applications" Multiplicity="*" />
           <ReferentialConstraint>
@@ -126,7 +164,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Employees__Appli__6E01572D">
+        <Association Name="FK__Employees__Appli__02C769E9">
           <End Role="Applications" Type="Self.Applications" Multiplicity="1" />
           <End Role="Employees" Type="Self.Employees" Multiplicity="*" />
           <ReferentialConstraint>
@@ -138,7 +176,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Vacancies__Depar__5BE2A6F2">
+        <Association Name="FK__Vacancies__Depar__05A3D694">
           <End Role="Departments" Type="Self.Departments" Multiplicity="1" />
           <End Role="Vacancies" Type="Self.Vacancies" Multiplicity="*" />
           <ReferentialConstraint>
@@ -162,6 +200,42 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_InterviewAnswers_Questions">
+          <End Role="InterviewQuestions" Type="Self.InterviewQuestions" Multiplicity="1" />
+          <End Role="InterviewAnswers" Type="Self.InterviewAnswers" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="InterviewQuestions">
+              <PropertyRef Name="QuestionID" />
+            </Principal>
+            <Dependent Role="InterviewAnswers">
+              <PropertyRef Name="QuestionID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_InterviewQuestions_Interviews">
+          <End Role="Interviews" Type="Self.Interviews" Multiplicity="1" />
+          <End Role="InterviewQuestions" Type="Self.InterviewQuestions" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Interviews">
+              <PropertyRef Name="InterviewID" />
+            </Principal>
+            <Dependent Role="InterviewQuestions">
+              <PropertyRef Name="InterviewID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_InterviewQuestions_Users">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="InterviewQuestions" Type="Self.InterviewQuestions" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserID" />
+            </Principal>
+            <Dependent Role="InterviewQuestions">
+              <PropertyRef Name="CreatedByUserID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Interviews_Applications">
           <End Role="Applications" Type="Self.Applications" Multiplicity="1" />
           <End Role="Interviews" Type="Self.Interviews" Multiplicity="*" />
@@ -171,6 +245,21 @@
             </Principal>
             <Dependent Role="Interviews">
               <PropertyRef Name="ApplicationID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <!--Ошибки, обнаруженные при создании:
+предупреждение 6035: В связи "FK_Interviews_SelectedSlot" имеются столбцы, которые не являются частью ключа таблицы на первичной стороне связи. Связь исключена.
+        <Association Name="FK_Interviews_SelectedSlot" />-->
+        <Association Name="FK_InterviewSlots_Interviews">
+          <End Role="Interviews" Type="Self.Interviews" Multiplicity="1" />
+          <End Role="InterviewSlots" Type="Self.InterviewSlots" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Interviews">
+              <PropertyRef Name="InterviewID" />
+            </Principal>
+            <Dependent Role="InterviewSlots">
+              <PropertyRef Name="InterviewID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -191,24 +280,27 @@
           <EntitySet Name="Candidates" EntityType="Self.Candidates" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Departments" EntityType="Self.Departments" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Employees" EntityType="Self.Employees" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="InterviewAnswers" EntityType="Self.InterviewAnswers" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="InterviewQuestions" EntityType="Self.InterviewQuestions" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Interviews" EntityType="Self.Interviews" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="InterviewSlots" EntityType="Self.InterviewSlots" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Roles" EntityType="Self.Roles" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Users" EntityType="Self.Users" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Vacancies" EntityType="Self.Vacancies" Schema="dbo" store:Type="Tables" />
-          <AssociationSet Name="FK__Applicati__Candi__6383C8BA" Association="Self.FK__Applicati__Candi__6383C8BA">
+          <AssociationSet Name="FK__Applicati__Candi__7FEAFD3E" Association="Self.FK__Applicati__Candi__7FEAFD3E">
             <End Role="Candidates" EntitySet="Candidates" />
             <End Role="Applications" EntitySet="Applications" />
           </AssociationSet>
-          <AssociationSet Name="FK__Applicati__Vacan__6477ECF3" Association="Self.FK__Applicati__Vacan__6477ECF3">
+          <AssociationSet Name="FK__Applicati__Vacan__00DF2177" Association="Self.FK__Applicati__Vacan__00DF2177">
             <End Role="Vacancies" EntitySet="Vacancies" />
             <End Role="Applications" EntitySet="Applications" />
           </AssociationSet>
-          <AssociationSet Name="FK__Employees__Appli__6E01572D" Association="Self.FK__Employees__Appli__6E01572D">
+          <AssociationSet Name="FK__Employees__Appli__02C769E9" Association="Self.FK__Employees__Appli__02C769E9">
             <End Role="Applications" EntitySet="Applications" />
             <End Role="Employees" EntitySet="Employees" />
           </AssociationSet>
-          <AssociationSet Name="FK__Vacancies__Depar__5BE2A6F2" Association="Self.FK__Vacancies__Depar__5BE2A6F2">
+          <AssociationSet Name="FK__Vacancies__Depar__05A3D694" Association="Self.FK__Vacancies__Depar__05A3D694">
             <End Role="Departments" EntitySet="Departments" />
             <End Role="Vacancies" EntitySet="Vacancies" />
           </AssociationSet>
@@ -216,16 +308,33 @@
             <End Role="Users" EntitySet="Users" />
             <End Role="Candidates" EntitySet="Candidates" />
           </AssociationSet>
+          <AssociationSet Name="FK_InterviewAnswers_Questions" Association="Self.FK_InterviewAnswers_Questions">
+            <End Role="InterviewQuestions" EntitySet="InterviewQuestions" />
+            <End Role="InterviewAnswers" EntitySet="InterviewAnswers" />
+          </AssociationSet>
+          <AssociationSet Name="FK_InterviewQuestions_Interviews" Association="Self.FK_InterviewQuestions_Interviews">
+            <End Role="Interviews" EntitySet="Interviews" />
+            <End Role="InterviewQuestions" EntitySet="InterviewQuestions" />
+          </AssociationSet>
+          <AssociationSet Name="FK_InterviewQuestions_Users" Association="Self.FK_InterviewQuestions_Users">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="InterviewQuestions" EntitySet="InterviewQuestions" />
+          </AssociationSet>
           <AssociationSet Name="FK_Interviews_Applications" Association="Self.FK_Interviews_Applications">
             <End Role="Applications" EntitySet="Applications" />
             <End Role="Interviews" EntitySet="Interviews" />
+          </AssociationSet>
+          <AssociationSet Name="FK_InterviewSlots_Interviews" Association="Self.FK_InterviewSlots_Interviews">
+            <End Role="Interviews" EntitySet="Interviews" />
+            <End Role="InterviewSlots" EntitySet="InterviewSlots" />
           </AssociationSet>
           <AssociationSet Name="FK_Users_Roles1" Association="Self.FK_Users_Roles1">
             <End Role="Roles" EntitySet="Roles" />
             <End Role="Users" EntitySet="Users" />
           </AssociationSet>
         </EntityContainer>
-      </Schema></edmx:StorageModels>
+      </Schema>
+    </edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="DatabaseApplicationPersonalModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -238,9 +347,16 @@
           <Property Name="VacancyID" Type="Int32" Nullable="false" />
           <Property Name="ApplicationDate" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="Status" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="Candidates" Relationship="Self.FK__Applicati__Candi__6383C8BA" FromRole="Applications" ToRole="Candidates" />
-          <NavigationProperty Name="Vacancies" Relationship="Self.FK__Applicati__Vacan__6477ECF3" FromRole="Applications" ToRole="Vacancies" />
-          <NavigationProperty Name="Employees" Relationship="Self.FK__Employees__Appli__6E01572D" FromRole="Applications" ToRole="Employees" />
+          <Property Name="FirstName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="LastName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="MiddleName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="City" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="PostalCode" Type="String" MaxLength="12" FixedLength="false" Unicode="true" />
+          <Property Name="SchedulingDeadlineUtc" Type="DateTime" Precision="0" />
+          <NavigationProperty Name="Candidates" Relationship="Self.FK__Applicati__Candi__7FEAFD3E" FromRole="Applications" ToRole="Candidates" />
+          <NavigationProperty Name="Vacancies" Relationship="Self.FK__Applicati__Vacan__00DF2177" FromRole="Applications" ToRole="Vacancies" />
+          <NavigationProperty Name="Employees" Relationship="Self.FK__Employees__Appli__02C769E9" FromRole="Applications" ToRole="Employees" />
           <NavigationProperty Name="Interviews" Relationship="Self.FK_Interviews_Applications" FromRole="Applications" ToRole="Interviews" />
         </EntityType>
         <EntityType Name="Candidates">
@@ -250,11 +366,14 @@
           <Property Name="CandidateID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="UserID" Type="Int32" Nullable="false" />
           <Property Name="FirstName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="LastName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LastName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
           <Property Name="Phone" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
           <Property Name="Experience" Type="Int32" />
           <Property Name="Photo" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="Applications" Relationship="Self.FK__Applicati__Candi__6383C8BA" FromRole="Candidates" ToRole="Applications" />
+          <Property Name="MiddleName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="City" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="PostalCode" Type="String" MaxLength="12" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="Applications" Relationship="Self.FK__Applicati__Candi__7FEAFD3E" FromRole="Candidates" ToRole="Applications" />
           <NavigationProperty Name="Users" Relationship="Self.FK_Candidates_Users" FromRole="Candidates" ToRole="Users" />
         </EntityType>
         <EntityType Name="Departments">
@@ -263,7 +382,7 @@
           </Key>
           <Property Name="DepartmentID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="DepartmentName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="Vacancies" Relationship="Self.FK__Vacancies__Depar__5BE2A6F2" FromRole="Departments" ToRole="Vacancies" />
+          <NavigationProperty Name="Vacancies" Relationship="Self.FK__Vacancies__Depar__05A3D694" FromRole="Departments" ToRole="Vacancies" />
         </EntityType>
         <EntityType Name="Employees">
           <Key>
@@ -274,7 +393,29 @@
           <Property Name="HireDate" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="ContractNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="Salary" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
-          <NavigationProperty Name="Applications" Relationship="Self.FK__Employees__Appli__6E01572D" FromRole="Employees" ToRole="Applications" />
+          <NavigationProperty Name="Applications" Relationship="Self.FK__Employees__Appli__02C769E9" FromRole="Employees" ToRole="Applications" />
+        </EntityType>
+        <EntityType Name="InterviewAnswers">
+          <Key>
+            <PropertyRef Name="QuestionID" />
+          </Key>
+          <Property Name="QuestionID" Type="Int32" Nullable="false" />
+          <Property Name="AnswerText" Type="String" MaxLength="4000" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="SubmittedAtUtc" Type="DateTime" Nullable="false" Precision="0" />
+          <NavigationProperty Name="InterviewQuestions" Relationship="Self.FK_InterviewAnswers_Questions" FromRole="InterviewAnswers" ToRole="InterviewQuestions" />
+        </EntityType>
+        <EntityType Name="InterviewQuestions">
+          <Key>
+            <PropertyRef Name="QuestionID" />
+          </Key>
+          <Property Name="QuestionID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="InterviewID" Type="Int32" Nullable="false" />
+          <Property Name="CreatedByUserID" Type="Int32" Nullable="false" />
+          <Property Name="DisplayOrder" Type="Int32" Nullable="false" />
+          <Property Name="QuestionText" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="InterviewAnswers" Relationship="Self.FK_InterviewAnswers_Questions" FromRole="InterviewQuestions" ToRole="InterviewAnswers" />
+          <NavigationProperty Name="Interviews" Relationship="Self.FK_InterviewQuestions_Interviews" FromRole="InterviewQuestions" ToRole="Interviews" />
+          <NavigationProperty Name="Users" Relationship="Self.FK_InterviewQuestions_Users" FromRole="InterviewQuestions" ToRole="Users" />
         </EntityType>
         <EntityType Name="Interviews">
           <Key>
@@ -291,7 +432,19 @@
           <Property Name="Result" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
           <Property Name="Comment" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
           <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+          <Property Name="SelectedSlotID" Type="Int32" />
           <NavigationProperty Name="Applications" Relationship="Self.FK_Interviews_Applications" FromRole="Interviews" ToRole="Applications" />
+          <NavigationProperty Name="InterviewQuestions" Relationship="Self.FK_InterviewQuestions_Interviews" FromRole="Interviews" ToRole="InterviewQuestions" />
+          <NavigationProperty Name="InterviewSlots" Relationship="Self.FK_InterviewSlots_Interviews" FromRole="Interviews" ToRole="InterviewSlots" />
+        </EntityType>
+        <EntityType Name="InterviewSlots">
+          <Key>
+            <PropertyRef Name="SlotID" />
+          </Key>
+          <Property Name="SlotID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="InterviewID" Type="Int32" Nullable="false" />
+          <Property Name="StartsAtUtc" Type="DateTime" Nullable="false" Precision="0" />
+          <NavigationProperty Name="Interviews" Relationship="Self.FK_InterviewSlots_Interviews" FromRole="InterviewSlots" ToRole="Interviews" />
         </EntityType>
         <EntityType Name="Roles">
           <Key>
@@ -321,7 +474,9 @@
           <Property Name="PasswordHash" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="Email" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="IsActive" Type="Boolean" Nullable="false" />
+          <Property Name="Photo" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
           <NavigationProperty Name="Candidates" Relationship="Self.FK_Candidates_Users" FromRole="Users" ToRole="Candidates" />
+          <NavigationProperty Name="InterviewQuestions" Relationship="Self.FK_InterviewQuestions_Users" FromRole="Users" ToRole="InterviewQuestions" />
           <NavigationProperty Name="Roles" Relationship="Self.FK_Users_Roles1" FromRole="Users" ToRole="Roles" />
         </EntityType>
         <EntityType Name="Vacancies">
@@ -337,10 +492,10 @@
           <Property Name="OpenDate" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="Status" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="Photo" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="Applications" Relationship="Self.FK__Applicati__Vacan__6477ECF3" FromRole="Vacancies" ToRole="Applications" />
-          <NavigationProperty Name="Departments" Relationship="Self.FK__Vacancies__Depar__5BE2A6F2" FromRole="Vacancies" ToRole="Departments" />
+          <NavigationProperty Name="Applications" Relationship="Self.FK__Applicati__Vacan__00DF2177" FromRole="Vacancies" ToRole="Applications" />
+          <NavigationProperty Name="Departments" Relationship="Self.FK__Vacancies__Depar__05A3D694" FromRole="Vacancies" ToRole="Departments" />
         </EntityType>
-        <Association Name="FK__Applicati__Candi__6383C8BA">
+        <Association Name="FK__Applicati__Candi__7FEAFD3E">
           <End Role="Candidates" Type="Self.Candidates" Multiplicity="1" />
           <End Role="Applications" Type="Self.Applications" Multiplicity="*" />
           <ReferentialConstraint>
@@ -352,7 +507,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Applicati__Vacan__6477ECF3">
+        <Association Name="FK__Applicati__Vacan__00DF2177">
           <End Role="Vacancies" Type="Self.Vacancies" Multiplicity="1" />
           <End Role="Applications" Type="Self.Applications" Multiplicity="*" />
           <ReferentialConstraint>
@@ -364,7 +519,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Employees__Appli__6E01572D">
+        <Association Name="FK__Employees__Appli__02C769E9">
           <End Role="Applications" Type="Self.Applications" Multiplicity="1" />
           <End Role="Employees" Type="Self.Employees" Multiplicity="*" />
           <ReferentialConstraint>
@@ -400,7 +555,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Vacancies__Depar__5BE2A6F2">
+        <Association Name="FK__Vacancies__Depar__05A3D694">
           <End Role="Departments" Type="Self.Departments" Multiplicity="1" />
           <End Role="Vacancies" Type="Self.Vacancies" Multiplicity="*" />
           <ReferentialConstraint>
@@ -409,6 +564,54 @@
             </Principal>
             <Dependent Role="Vacancies">
               <PropertyRef Name="DepartmentID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_InterviewAnswers_Questions">
+          <End Role="InterviewQuestions" Type="Self.InterviewQuestions" Multiplicity="1" />
+          <End Role="InterviewAnswers" Type="Self.InterviewAnswers" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="InterviewQuestions">
+              <PropertyRef Name="QuestionID" />
+            </Principal>
+            <Dependent Role="InterviewAnswers">
+              <PropertyRef Name="QuestionID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_InterviewQuestions_Interviews">
+          <End Role="Interviews" Type="Self.Interviews" Multiplicity="1" />
+          <End Role="InterviewQuestions" Type="Self.InterviewQuestions" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Interviews">
+              <PropertyRef Name="InterviewID" />
+            </Principal>
+            <Dependent Role="InterviewQuestions">
+              <PropertyRef Name="InterviewID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_InterviewQuestions_Users">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="InterviewQuestions" Type="Self.InterviewQuestions" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserID" />
+            </Principal>
+            <Dependent Role="InterviewQuestions">
+              <PropertyRef Name="CreatedByUserID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_InterviewSlots_Interviews">
+          <End Role="Interviews" Type="Self.Interviews" Multiplicity="1" />
+          <End Role="InterviewSlots" Type="Self.InterviewSlots" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Interviews">
+              <PropertyRef Name="InterviewID" />
+            </Principal>
+            <Dependent Role="InterviewSlots">
+              <PropertyRef Name="InterviewID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -429,20 +632,23 @@
           <EntitySet Name="Candidates" EntityType="Self.Candidates" />
           <EntitySet Name="Departments" EntityType="Self.Departments" />
           <EntitySet Name="Employees" EntityType="Self.Employees" />
+          <EntitySet Name="InterviewAnswers" EntityType="Self.InterviewAnswers" />
+          <EntitySet Name="InterviewQuestions" EntityType="Self.InterviewQuestions" />
           <EntitySet Name="Interviews" EntityType="Self.Interviews" />
+          <EntitySet Name="InterviewSlots" EntityType="Self.InterviewSlots" />
           <EntitySet Name="Roles" EntityType="Self.Roles" />
           <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" />
           <EntitySet Name="Users" EntityType="Self.Users" />
           <EntitySet Name="Vacancies" EntityType="Self.Vacancies" />
-          <AssociationSet Name="FK__Applicati__Candi__6383C8BA" Association="Self.FK__Applicati__Candi__6383C8BA">
+          <AssociationSet Name="FK__Applicati__Candi__7FEAFD3E" Association="Self.FK__Applicati__Candi__7FEAFD3E">
             <End Role="Candidates" EntitySet="Candidates" />
             <End Role="Applications" EntitySet="Applications" />
           </AssociationSet>
-          <AssociationSet Name="FK__Applicati__Vacan__6477ECF3" Association="Self.FK__Applicati__Vacan__6477ECF3">
+          <AssociationSet Name="FK__Applicati__Vacan__00DF2177" Association="Self.FK__Applicati__Vacan__00DF2177">
             <End Role="Vacancies" EntitySet="Vacancies" />
             <End Role="Applications" EntitySet="Applications" />
           </AssociationSet>
-          <AssociationSet Name="FK__Employees__Appli__6E01572D" Association="Self.FK__Employees__Appli__6E01572D">
+          <AssociationSet Name="FK__Employees__Appli__02C769E9" Association="Self.FK__Employees__Appli__02C769E9">
             <End Role="Applications" EntitySet="Applications" />
             <End Role="Employees" EntitySet="Employees" />
           </AssociationSet>
@@ -454,9 +660,25 @@
             <End Role="Users" EntitySet="Users" />
             <End Role="Candidates" EntitySet="Candidates" />
           </AssociationSet>
-          <AssociationSet Name="FK__Vacancies__Depar__5BE2A6F2" Association="Self.FK__Vacancies__Depar__5BE2A6F2">
+          <AssociationSet Name="FK__Vacancies__Depar__05A3D694" Association="Self.FK__Vacancies__Depar__05A3D694">
             <End Role="Departments" EntitySet="Departments" />
             <End Role="Vacancies" EntitySet="Vacancies" />
+          </AssociationSet>
+          <AssociationSet Name="FK_InterviewAnswers_Questions" Association="Self.FK_InterviewAnswers_Questions">
+            <End Role="InterviewQuestions" EntitySet="InterviewQuestions" />
+            <End Role="InterviewAnswers" EntitySet="InterviewAnswers" />
+          </AssociationSet>
+          <AssociationSet Name="FK_InterviewQuestions_Interviews" Association="Self.FK_InterviewQuestions_Interviews">
+            <End Role="Interviews" EntitySet="Interviews" />
+            <End Role="InterviewQuestions" EntitySet="InterviewQuestions" />
+          </AssociationSet>
+          <AssociationSet Name="FK_InterviewQuestions_Users" Association="Self.FK_InterviewQuestions_Users">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="InterviewQuestions" EntitySet="InterviewQuestions" />
+          </AssociationSet>
+          <AssociationSet Name="FK_InterviewSlots_Interviews" Association="Self.FK_InterviewSlots_Interviews">
+            <End Role="Interviews" EntitySet="Interviews" />
+            <End Role="InterviewSlots" EntitySet="InterviewSlots" />
           </AssociationSet>
           <AssociationSet Name="FK_Users_Roles1" Association="Self.FK_Users_Roles1">
             <End Role="Roles" EntitySet="Roles" />
@@ -477,6 +699,13 @@
                 <ScalarProperty Name="VacancyID" ColumnName="VacancyID" />
                 <ScalarProperty Name="ApplicationDate" ColumnName="ApplicationDate" />
                 <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="FirstName" ColumnName="FirstName" />
+                <ScalarProperty Name="LastName" ColumnName="LastName" />
+                <ScalarProperty Name="MiddleName" ColumnName="MiddleName" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="City" ColumnName="City" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+                <ScalarProperty Name="SchedulingDeadlineUtc" ColumnName="SchedulingDeadlineUtc" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -490,6 +719,9 @@
                 <ScalarProperty Name="Phone" ColumnName="Phone" />
                 <ScalarProperty Name="Experience" ColumnName="Experience" />
                 <ScalarProperty Name="Photo" ColumnName="Photo" />
+                <ScalarProperty Name="MiddleName" ColumnName="MiddleName" />
+                <ScalarProperty Name="City" ColumnName="City" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -512,6 +744,26 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <EntitySetMapping Name="InterviewAnswers">
+            <EntityTypeMapping TypeName="DatabaseApplicationPersonalModel.InterviewAnswers">
+              <MappingFragment StoreEntitySet="InterviewAnswers">
+                <ScalarProperty Name="QuestionID" ColumnName="QuestionID" />
+                <ScalarProperty Name="AnswerText" ColumnName="AnswerText" />
+                <ScalarProperty Name="SubmittedAtUtc" ColumnName="SubmittedAtUtc" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="InterviewQuestions">
+            <EntityTypeMapping TypeName="DatabaseApplicationPersonalModel.InterviewQuestions">
+              <MappingFragment StoreEntitySet="InterviewQuestions">
+                <ScalarProperty Name="QuestionID" ColumnName="QuestionID" />
+                <ScalarProperty Name="InterviewID" ColumnName="InterviewID" />
+                <ScalarProperty Name="CreatedByUserID" ColumnName="CreatedByUserID" />
+                <ScalarProperty Name="DisplayOrder" ColumnName="DisplayOrder" />
+                <ScalarProperty Name="QuestionText" ColumnName="QuestionText" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
           <EntitySetMapping Name="Interviews">
             <EntityTypeMapping TypeName="DatabaseApplicationPersonalModel.Interviews">
               <MappingFragment StoreEntitySet="Interviews">
@@ -526,6 +778,16 @@
                 <ScalarProperty Name="Result" ColumnName="Result" />
                 <ScalarProperty Name="Comment" ColumnName="Comment" />
                 <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="SelectedSlotID" ColumnName="SelectedSlotID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="InterviewSlots">
+            <EntityTypeMapping TypeName="DatabaseApplicationPersonalModel.InterviewSlots">
+              <MappingFragment StoreEntitySet="InterviewSlots">
+                <ScalarProperty Name="SlotID" ColumnName="SlotID" />
+                <ScalarProperty Name="InterviewID" ColumnName="InterviewID" />
+                <ScalarProperty Name="StartsAtUtc" ColumnName="StartsAtUtc" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -557,6 +819,7 @@
                 <ScalarProperty Name="PasswordHash" ColumnName="PasswordHash" />
                 <ScalarProperty Name="Email" ColumnName="Email" />
                 <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="Photo" ColumnName="Photo" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

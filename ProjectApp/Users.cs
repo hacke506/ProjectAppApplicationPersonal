@@ -18,6 +18,7 @@ namespace ProjectApp
         public Users()
         {
             this.Candidates = new HashSet<Candidates>();
+            this.InterviewQuestions = new HashSet<InterviewQuestions>();
         }
     
         public int UserID { get; set; }
@@ -26,9 +27,12 @@ namespace ProjectApp
         public string PasswordHash { get; set; }
         public string Email { get; set; }
         public bool IsActive { get; set; }
+        public string Photo { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Candidates> Candidates { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<InterviewQuestions> InterviewQuestions { get; set; }
         public virtual Roles Roles { get; set; }
     }
 }

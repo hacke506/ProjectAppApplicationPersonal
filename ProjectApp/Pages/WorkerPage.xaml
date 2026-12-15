@@ -88,11 +88,11 @@
 
                     <Separator Margin="5,10"/>
 
-                    <Button Content="Админ-панель"
+                    <Button Content="Профиль"
                             Height="34"
                             Background="Transparent"
                             BorderThickness="0"
-                            Click="AdminButton_Click"/>
+                            Click="ProfileButton_Click"/>
 
                     <Button Content="Менеджер-панель"
                             Height="34"
@@ -100,11 +100,11 @@
                             BorderThickness="0"
                             Click="ManagerButton_Click"/>
 
-                    <Button Content="Профиль"
+                    <Button Content="Админ-панель"
                             Height="34"
                             Background="Transparent"
                             BorderThickness="0"
-                            Click="ProfileButton_Click"/>
+                            Click="AdminButton_Click"/>
 
                 </StackPanel>
 

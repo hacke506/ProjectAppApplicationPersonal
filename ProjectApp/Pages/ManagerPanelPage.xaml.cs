@@ -12,8 +12,9 @@ namespace ProjectApp.Pages
         private int currentUserId;
         private string currentRole = "";
 
-        private List<ApplicationView> applications =
-            new List<ApplicationView>();
+        // Используем ApplicationViewModel из Helper вместо локального класса
+        private List<ApplicationViewModel> applications =
+            new List<ApplicationViewModel>();
 
         public ManagerPanelPage()
         {
@@ -98,30 +99,10 @@ namespace ProjectApp.Pages
         {
             try
             {
-                using (var db =
-                    new DatabaseApplicationPersonalEntities())
-                {
-                    applications =
-                        (from a in db.Applications
-                         join c in db.Candidates
-                             on a.CandidateID equals c.CandidateID
-                         join v in db.Vacancies
-                             on a.VacancyID equals v.VacancyID
-                         orderby a.ApplicationDate descending
-                         select new ApplicationView
-                         {
-                             ApplicationID = a.ApplicationID,
-
-                             CandidateName =
-                                 c.FirstName + " " + c.LastName,
-
-                             VacancyName = v.Position,
-
-                             ApplicationDate = a.ApplicationDate,
-
-                             Status = a.Status
-                         }).ToList();
-                }
+                // Используем новый ApplicationHelper для безопасной загрузки
+                applications = ApplicationHelper.GetAllApplications()
+                    .OrderByDescending(a => a.ApplicationDate)
+                    .ToList();
 
                 ManagerApplicationsDataGrid.ItemsSource = applications;
             }
@@ -167,20 +148,7 @@ namespace ProjectApp.Pages
             LoadApplications();
         }
 
-        // Модель отображения заявки
-
-        private class ApplicationView
-        {
-            public int ApplicationID { get; set; }
-
-            public string CandidateName { get; set; }
-
-            public string VacancyName { get; set; }
-
-            public DateTime ApplicationDate { get; set; }
-
-            public string Status { get; set; }
-        }
+        // Модель для отображения данных уже определена в ApplicationHelper
 
         // Навигация
 
@@ -199,13 +167,13 @@ namespace ProjectApp.Pages
         private void CandidatesButton_Click(
             object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new CandidatePage());
+            NavigationService.Navigate(new Carts.CandidatePage());
         }
 
         private void ApplicationsButton_Click(
             object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new ApplicationPage());
+            NavigationService.Navigate(new Carts.JobApplicationPage());
         }
 
         private void InterviewsButton_Click(
@@ -269,7 +237,7 @@ namespace ProjectApp.Pages
 
         private void StatisticButton_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new Carts.StatisticsPage());
+            NavigationService.Navigate(new Carts.StatisticHRPage()); 
         }
     }
 }

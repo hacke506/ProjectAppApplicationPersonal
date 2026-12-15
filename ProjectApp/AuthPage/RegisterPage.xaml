@@ -36,22 +36,6 @@
                          Padding="8"
                          VerticalContentAlignment="Center"/>
 
-                <TextBlock Text="Имя"
-                           Margin="0,15,0,5"/>
-
-                <TextBox x:Name="TxtFirstName"
-                         Height="35"
-                         Padding="8"
-                         VerticalContentAlignment="Center"/>
-
-                <TextBlock Text="Фамилия"
-                           Margin="0,15,0,5"/>
-
-                <TextBox x:Name="TxtLastName"
-                         Height="35"
-                         Padding="8"
-                         VerticalContentAlignment="Center"/>
-
                 <TextBlock Text="Электронная почта"
                            Margin="0,15,0,5"/>
 

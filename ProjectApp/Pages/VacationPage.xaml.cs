@@ -85,7 +85,7 @@ namespace ProjectApp.Pages
 
                     bool staff = admin || manager;
 
-                    isCandidate = currentRole == "Кандидат";
+                    isCandidate = currentRole == "Пользователь";
 
                     BtnCandidates.Visibility = staff
                         ? Visibility.Visible : Visibility.Collapsed;
@@ -219,76 +219,8 @@ namespace ProjectApp.Pages
             if (!isCandidate || selectedVacancyId == 0)
                 return;
 
-            try
-            {
-                using (var db =
-                    new DatabaseApplicationPersonalEntities())
-                {
-                    var candidate = db.Candidates.FirstOrDefault(
-                        c => c.UserID == currentUserId);
-
-                    if (candidate == null)
-                    {
-                        MessageBox.Show(
-                            "Сначала заполните профиль кандидата.");
-
-                        return;
-                    }
-
-                    bool alreadyApplied = db.Applications.Any(
-                        a => a.CandidateID == candidate.CandidateID &&
-                             a.VacancyID == selectedVacancyId);
-
-                    if (alreadyApplied)
-                    {
-                        MessageBox.Show(
-                            "Вы уже подавали заявку на эту вакансию.");
-
-                        return;
-                    }
-
-                    var vacancy = db.Vacancies.FirstOrDefault(
-                        v => v.VacancyID == selectedVacancyId &&
-                             v.Status == "Открыта");
-
-                    if (vacancy == null)
-                    {
-                        MessageBox.Show(
-                            "Эта вакансия больше недоступна.");
-
-                        LoadVacancies();
-                        return;
-                    }
-
-                    var application = new Applications
-                    {
-                        CandidateID = candidate.CandidateID,
-                        VacancyID = selectedVacancyId,
-                        ApplicationDate = DateTime.Today,
-                        Status = "На рассмотрении"
-                    };
-
-                    db.Applications.Add(application);
-
-                    db.SaveChanges();
-
-                    MessageBox.Show(
-                        "Заявка успешно отправлена!",
-                        "Готово",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
-
-                    BtnApply.IsEnabled = false;
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Не удалось отправить заявку: " + ex.Message,
-                    "Ошибка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
+            if (ProjectApp.Helpers.CurrentUser.IsCandidate)
+                NavigationService.Navigate(new ApplicationPage(selectedVacancyId));
         }
 
         // Модель отображения вакансии
@@ -335,7 +267,10 @@ namespace ProjectApp.Pages
         private void ApplicationsButton_Click(
             object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new ApplicationPage());
+            NavigationService.Navigate(
+                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
+                    ? (Page)new Carts.JobApplicationPage()
+                    : new ApplicationPage());
         }
 
         private void InterviewsButton_Click(

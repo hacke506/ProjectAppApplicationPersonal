@@ -92,20 +92,20 @@
                     <Separator Margin="5,12"
                                Background="#D5DADF"/>
 
-                    <Button x:Name="BtnAdmin"
-                            Content="Админ-панель"
+                    <Button x:Name="BtnProfile"
+                            Content="Профиль"
                             Style="{StaticResource MenuButton}"
-                            Click="AdminButton_Click"/>
+                            Click="ProfileButton_Click"/>
 
                     <Button x:Name="BtnManager"
                             Content="Менеджер-панель"
                             Style="{StaticResource MenuButton}"
                             Click="ManagerButton_Click"/>
 
-                    <Button x:Name="BtnProfile"
-                            Content="Профиль"
+                    <Button x:Name="BtnAdmin"
+                            Content="Админ-панель"
                             Style="{StaticResource MenuButton}"
-                            Click="ProfileButton_Click"/>
+                            Click="AdminButton_Click"/>
 
                 </StackPanel>
 

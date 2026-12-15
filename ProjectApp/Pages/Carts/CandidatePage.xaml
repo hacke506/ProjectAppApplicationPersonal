@@ -9,6 +9,66 @@
       Title="CandidatePage" Background="White">
 
     <Grid>
-        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="50"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и поиск -->
+        <Grid Margin="20,10,20,10" Background="White">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="150"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Кандидаты" FontSize="28" FontWeight="Bold" Foreground="#252525"/>
+                <TextBlock Text="Список всех кандидатов в системе" FontSize="12" Foreground="#888888" Margin="0,3,0,0"/>
+            </StackPanel>
+
+            <TextBox Grid.Column="1" x:Name="TxtSearch" VerticalContentAlignment="Center" Padding="8,5" 
+                     Height="32" ToolTip="Поиск по имени или фамилии" TextChanged="TxtSearch_TextChanged"/>
+        </Grid>
+
+        <!-- Таблица кандидатов -->
+        <DataGrid Grid.Row="1" x:Name="CandidatesDataGrid" Margin="20,10,20,10"
+                  AutoGenerateColumns="False" IsReadOnly="False" CanUserAddRows="False"
+                  RowHeight="40" Background="White" BorderBrush="#E1E5E9">
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding CandidateID}" Width="60"/>
+                <DataGridTextColumn Header="Имя" Binding="{Binding FirstName}" Width="150"/>
+                <DataGridTextColumn Header="Фамилия" Binding="{Binding LastName}" Width="150"/>
+                <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="*"/>
+                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="130"/>
+
+                <!-- Колонка с кнопками -->
+                <DataGridTemplateColumn Header="Действия" Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="5">
+                                <Button Content="Редакт." Width="60" Height="30" Margin="0,0,5,0"
+                                        Background="#E6F1FC" Foreground="#1683CE" BorderBrush="#B7D5F5"
+                                        Click="EditButton_Click" Tag="{Binding CandidateID}"/>
+                                <Button Content="Удалить" Width="60" Height="30"
+                                        Background="#FFE6E6" Foreground="#E74C3C" BorderBrush="#E74C3C"
+                                        Click="DeleteButton_Click" Tag="{Binding CandidateID}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Кнопки управления -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="20">
+            <Button Content="Добавить" Width="100" Height="30" Margin="0,0,10,0"
+                    Background="#1683CE" Foreground="White" BorderThickness="0"
+                    Click="AddButton_Click"/>
+            <Button Content="Обновить" Width="100" Height="32"
+                    Background="#E6F1FC" Foreground="#1683CE" BorderBrush="#B7D5F5"
+                    Click="RefreshButton_Click"/>
+        </StackPanel>
     </Grid>
 </Page>

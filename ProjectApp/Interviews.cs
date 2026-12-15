@@ -14,6 +14,13 @@ namespace ProjectApp
     
     public partial class Interviews
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public Interviews()
+        {
+            this.InterviewQuestions = new HashSet<InterviewQuestions>();
+            this.InterviewSlots = new HashSet<InterviewSlots>();
+        }
+    
         public int InterviewID { get; set; }
         public int ApplicationID { get; set; }
         public int InterviewerID { get; set; }
@@ -25,7 +32,12 @@ namespace ProjectApp
         public string Result { get; set; }
         public string Comment { get; set; }
         public Nullable<System.DateTime> CreatedAt { get; set; }
+        public Nullable<int> SelectedSlotID { get; set; }
     
         public virtual Applications Applications { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<InterviewQuestions> InterviewQuestions { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<InterviewSlots> InterviewSlots { get; set; }
     }
 }

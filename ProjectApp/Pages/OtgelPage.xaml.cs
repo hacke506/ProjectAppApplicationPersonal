@@ -439,7 +439,10 @@ namespace ProjectApp.Pages
         private void ApplicationsButton_Click(
             object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new ApplicationPage());
+            NavigationService.Navigate(
+                (ProjectApp.Helpers.CurrentUser.IsAdmin || ProjectApp.Helpers.CurrentUser.IsManager)
+                    ? (Page)new Carts.JobApplicationPage()
+                    : new ApplicationPage());
         }
 
         private void InterviewsButton_Click(

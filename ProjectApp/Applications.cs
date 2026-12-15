@@ -26,6 +26,13 @@ namespace ProjectApp
         public int VacancyID { get; set; }
         public System.DateTime ApplicationDate { get; set; }
         public string Status { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string MiddleName { get; set; }
+        public string Phone { get; set; }
+        public string City { get; set; }
+        public string PostalCode { get; set; }
+        public Nullable<System.DateTime> SchedulingDeadlineUtc { get; set; }
     
         public virtual Candidates Candidates { get; set; }
         public virtual Vacancies Vacancies { get; set; }

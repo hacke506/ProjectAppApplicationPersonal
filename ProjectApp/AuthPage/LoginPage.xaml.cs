@@ -100,7 +100,7 @@ private string captchaCode;
 
         if (string.IsNullOrWhiteSpace(login))
         {
-            ShowError("Введите логин.");
+            ShowError("Введите логин или почту.");
             return;
         }
 
@@ -139,11 +139,13 @@ private string captchaCode;
             using (var db = new DatabaseApplicationPersonalEntities())
             {
                 var user = db.Users.FirstOrDefault(
-                    u => u.Login == login && u.IsActive);
+                    u => (u.Login == login || u.Email == login) && u.IsActive);
 
                 if (user == null ||
                     string.IsNullOrEmpty(user.PasswordHash) ||
-                    !VerifyPassword(password, user.PasswordHash))
+                    !(user.PasswordHash.StartsWith("PBKDF2$", StringComparison.Ordinal)
+                      ? PasswordHelper.VerifyPassword(password, user.PasswordHash)
+                      : VerifyPassword(password, user.PasswordHash)))
                 {
                     failedAttempts++;
 
